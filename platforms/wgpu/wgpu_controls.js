@@ -43,7 +43,7 @@ import { GoToNext, localData, playerRotation } from '../../connect/connect.js';
 import { mySocketID } from '../../connect/socket.js';
 import { SaveLocalData } from '../../connect/indexedDb.js';
 import { SynthHit, synthKeys, synthTransports } from './wgpu_synths.js';
-import { CreateNewLocation, keydown } from '../../connect/dialogs.js';
+import { CreateNewLocation, keydown, SceneManglerModal } from '../../connect/dialogs.js';
 
 
 // import { getPlayerBody } from './three_physics.js';
@@ -1459,7 +1459,8 @@ export function onMouseDown(event) { // on threejs object
     if (transformControl && transformControl.object) {
         return;
     }
-    
+
+
     if (lastHitObjectName && lastHitObjectName.toString().includes("avatar_")) {
         const tagData = avatars[lastHitObjectName];
         console.log("avatar tags " + JSON.stringify(tagData));
@@ -1504,8 +1505,12 @@ export function onMouseDown(event) { // on threejs object
             }
             
         } else {
-            console.log("mouseDownOn locID " +lastRaycastHitObject.userData.locationData.timestamp + " event.target.id " +  event.target.id + " sceneObjectID " + lastRaycastHitObject.userData.sceneObjectID + " name " + lastRaycastHitObject.name); //+ " vs parent " + lastRaycastHitObject.parent.userData.sceneObjectID);
+            console.log("mouseDownOn " + lastRaycastHitObject.userData.locationData.markerType +" locID " +lastRaycastHitObject.userData.locationData.timestamp + " event.target.id " +  event.target.id + " sceneObjectID " + lastRaycastHitObject.userData.sceneObjectID + " name " + lastRaycastHitObject.name); //+ " vs parent " + lastRaycastHitObject.parent.userData.sceneObjectID);
+            if (lastRaycastHitObject.userData.locationData.markerType == "mailbox") {
+                SceneManglerModal("Messages");
+            }
         }
+        
     } else {
       
         if (event.clientY > (window.innerHeight * .8)) {
@@ -1527,7 +1532,7 @@ export function onMouseDown(event) { // on threejs object
     let htmlString;
     if (showDialogPanel) {
         console.log("showDialogPanel, returning");
-        return;
+        // return;
     }
      if (event.clientY < 100) {
         console.log("too low, less than 100, returning");

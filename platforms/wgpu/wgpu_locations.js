@@ -26,7 +26,7 @@ import { convertGltfToNodeMaterial, GetAvailableScenesData, InitLocationModelVid
 
 import { getTriggerBody, staticBodies, getModelKinematicBody, kinematicBodies, npcKinematicBodies } from './wgpu_physics.js';
 import { agentModels, CreateNPCAgent, randomNavmeshPoint, InitPathfinding, pathfinding } from './wgpu_nav.js';
-import { instance, modelViewProjection, color, float, range, modelScale } from 'three/tsl';
+// import { instance, modelViewProjection, color, float, range, modelScale } from 'three/tsl';
 import { UpdateModdedLocations, mods } from '../../connect/settings.js';
 // import { eventEl, location_event } from '../../connect/events.js';
 import { SaveLocalData } from '../../connect/indexedDb.js';
@@ -902,6 +902,9 @@ async function LoadLocationModel (url, locationData, isActive) {
             instancedModels.push(instancedModel);
             console.log("instancedModels length " + instancedModels.length);
         }
+        if (locationData.markerType == "mailbox") {
+            isActive = true;
+        }
 
     }
 
@@ -1308,6 +1311,24 @@ async function CreateDefaultLocationMarker(locationData) { //use default model o
             // model.material.color = "orange";
             console.log("adding a light! ");
         // }
+        break;
+
+        case "mailbox":
+
+        if (locationData.modelID && locationData.modelID.includes("primitive")) {
+            model = await LoadLocationModel(null, locationData, true);
+        } else {
+            model = await LoadLocationModel('https://servicemedia.s3.amazonaws.com/assets/models/mailbox2.glb', locationData, true);
+            // locationData.modelID = "primitive_sphere";
+            // model = await LoadLocationModel(null, locationData, true);
+            // model.material.wireframe = true;
+            // model.material.color = "yellow";
+        }
+         if (model) {
+            scene.add(model.model);
+          
+            console.log("adding a mailbox mesh! " + model.name);
+        }
         break;
 
         case "video":

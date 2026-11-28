@@ -56,7 +56,8 @@ let transportTimeStatsEl = null;
 
 let youtubeState = "";
 let youtubeTitleEl = "";
-let youtubeData;
+let youtubeData; //transport time, etc
+let ytdeets = ""; //title, author, credits
 
 
 
@@ -284,7 +285,7 @@ export function onYouTubeIframeAPIReady () { //must be global, called when youtu
         youtubeTime = youtubePlayer.getCurrentTime();
         youtubeDuration = youtubePlayer.getDuration();
 
-
+        
         console.log("youtube getVideoData " + JSON.stringify(youtubeData));
         // youtubePlayer(youtubeIsPlaying);
         let time = 0;
@@ -1014,6 +1015,27 @@ export function returnAudioItem (id) {
 
 // youtubeEmbed.js
 
+export async function getYouTubeAttribution(youtubeID) {
+
+  const videoUrl = "https://www.youtube.com/oembed?url=";
+  
+  const vurl = "https://www.youtube.com/watch?v=" + youtubeID;
+
+  var oembedUrl = videoUrl + encodeURIComponent(vurl);
+  try {
+    const response = await fetch(oembedUrl);
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`);
+    }
+    const data = await response.json();
+    // console.log("youtube data " + JSON.stringify(data));
+    return data;
+  } catch (error) {
+    console.error("Error fetching YouTube oEmbed data:", error);
+  }
+}
+
+
 let apiLoadingPromise = null;
 
 // Dynamically injects the YouTube API script and handles initialization
@@ -1056,8 +1078,12 @@ export async function createYouTubePlayer() {
     let youtubeEl = document.getElementById("youtubeElement");
     let yt_id = youtubeEl.getAttribute('data-yt_id');
     let yt_player_model = youtubeEl.getAttribute('data-player_model_url');
-    if (youtubeEl) {
-      console.log("YOUTUBE API IS READY, tryna make a player with id " + yt_id + " playermodel " + yt_player_model); 
+    if (youtubeEl && yt_id) {
+      ytdeets = await getYouTubeAttribution(yt_id.toString());
+              //  ytdeets = getYouTubeAttribution('dQw4w9WgXcQ');
+      console.log("tryna load youtube with deets " + JSON.stringify(ytdeets));
+     
+     
 
       return new Promise((resolve) => {
         window.youtubePlayer = new YT.Player(youtubeEl, {
@@ -1076,12 +1102,17 @@ export async function createYouTubePlayer() {
             onReady: (event) => {
               resolve(youtubePlayer); // Resolve the promise with the player object when ready
               onYoutubePlayerReady(event);
+               console.log("YOUTUBE API IS READY, tryna make a player with id " + yt_id + " playermodel " + yt_player_model); 
+              
             },
             onStateChange: onYoutubePlayerStateChange
           }
         });
       });
+
+
     }
+
   // }
   }
 

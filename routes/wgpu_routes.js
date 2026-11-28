@@ -2942,7 +2942,7 @@ wgpu_router.get('/:_id', function (req, res) {
 
                             // primaryTransportSlider +
                             // "</div>"+
-
+                            // "<div style=\x22display: none;\x22 id=\x22mailbox\x22 class=\x22mailbox\x22 data-mailbox-model-url=\x22https://servicemedia.s3.amazonaws.com/assets/models/mailbox2.glb\x22></div>" +
                             // // "<div class=\x22next-button\x22 id=\x22nextButton\x22 style=\x22visibility: hidden\x22 ><i class=\x22fas fa-arrow-circle-right fa-2x\x22></i></div>"+
                             // "<div class=\x22next-button-2\x22 id=\x22nextButton\x22 style=\x22\x22 ><i class=\x22fas fa-arrow-circle-right fa-2x\x22></i></div>"+
                             // "<div class=\x22footer-text\x22 id=\x22footerText\x22></div>"+

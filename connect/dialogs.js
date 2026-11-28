@@ -2919,8 +2919,16 @@ export function ShowHideDialogPanel (htmlString) {
                 $(content).html(htmlString);
             } else {
                 let content = document.getElementById(modalContentElID);
-                  let userName = document.getElementById('userName').innerHTML;
-                  let greeting = document.getElementById('sceneGreeting').innerHTML;
+                  const unEl = document.getElementById('userName');
+                  const greetingEl = document.getElementById('sceneGreeting')
+                  let userName = "";
+                  if (unEl) {
+                    userName = document.getElementById('userName').innerHTML;
+                  }
+                  let greeting = ""; 
+                  if (greetingEl) {
+                    greeting = document.getElementById('sceneGreeting').innerHTML;
+                  }
                   console.log("GREETING: " + greeting);
                   $(content).html("<span id='modalCloser' class='close-modal'>&times;</span>"+
                   "<div><h3>" +userName + "!</h3><hr><p>" + greeting + "</p></div>");
