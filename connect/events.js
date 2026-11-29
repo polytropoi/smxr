@@ -1,6 +1,6 @@
 
 import { sceneLocations, GoToNext, GoToPrevious, videoEl, localData } from "../../connect/connect.js";
-import { primaryAudioEl, youtubeIsPlaying, primaryAudioHowl, MediaTimeUpdate, currentAudioFileName, fancyTimeFormat, updatePrimaryTransportSlider} from "../../connect/media.js";
+import { primaryAudioEl, youtubeIsPlaying, primaryAudioHowl, MediaTimeUpdate, currentMediaName, fancyTimeFormat, updatePrimaryTransportSlider} from "../../connect/media.js";
 // import { StartPopup } from "../platforms/wgpu/wgpu_ui.js";
 import { LoadPrimaryAudioHowl } from "./media.js";
 import { settings, sceneType } from "./settings.js";
@@ -204,16 +204,16 @@ function TimedEventListener () {
                   // console.log(seek + " of " + duration);
                   if (primaryAudioHowl.playing()) {
                      //  console.log(seek + " of " + duration);
-                      timeString = currentAudioFileName + "<br><span style='color: lightgreen'><strong> playing </strong></span>" + fancyTimeFormat(seek) + " / " + fancyTimeFormat(duration) + " - " + percentComplete + "%";
+                      timeString = currentMediaName + "<br><span style='color: lightgreen'><strong> playing </strong></span>" + fancyTimeFormat(seek) + " / " + fancyTimeFormat(duration) + " - " + percentComplete + "%";
                      MediaTimeUpdate(timeString, percentComplete);
                     
                   } else {
-                     timeString = currentAudioFileName + "<br><span style='color: red'><strong> stopped </strong></span>" + fancyTimeFormat(seek) + " / " + fancyTimeFormat(duration) + " - " + percentComplete + "%";
+                     timeString = currentMediaName + "<br><span style='color: red'><strong> stopped </strong></span>" + fancyTimeFormat(seek) + " / " + fancyTimeFormat(duration) + " - " + percentComplete + "%";
                      MediaTimeUpdate(timeString, percentComplete);
                      
                   }
                } else {
-                  timeString = currentAudioFileName + "<br><span style='color: red'><strong> stopped </strong></span>" + fancyTimeFormat(seek) + " / " + fancyTimeFormat(duration) + " - " + percentComplete + "%";
+                  timeString = currentMediaName + "<br><span style='color: red'><strong> stopped </strong></span>" + fancyTimeFormat(seek) + " / " + fancyTimeFormat(duration) + " - " + percentComplete + "%";
                      MediaTimeUpdate(timeString, percentComplete);
                     
                }
@@ -318,7 +318,7 @@ export function PauseIntervals (pauseBool) {
    
    pauseLoops = pauseBool;
    console.log("loops are paused " + pauseLoops + " percentCOmpklete "  +percentComplete);
-   timeString = currentAudioFileName + "<br><span style='color: red'><strong> stopped </strong></span>" + fancyTimeFormat(seek) + " / " + fancyTimeFormat(duration) + " - " + percentComplete + "%";
+   timeString = currentMediaName + "<br><span style='color: red'><strong> stopped </strong></span>" + fancyTimeFormat(seek) + " / " + fancyTimeFormat(duration) + " - " + percentComplete + "%";
    MediaTimeUpdate(timeString, percentComplete);
    updatePrimaryTransportSlider(percentComplete);
 

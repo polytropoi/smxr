@@ -46,7 +46,7 @@ export let audioGroupsData = {};
 
 export let isPlaying = false;
 
-export let currentAudioFileName = "";
+export let currentMediaName = "";
 
 // export let audioElements = {}; //trad <audio> els, not howls or tones, as key/value (id/e)
 
@@ -311,7 +311,7 @@ export function onYouTubeIframeAPIReady () { //must be global, called when youtu
             youtube_player.update_stats(fancyTimeString);
             youtube_player.slider_update(percent);
           }
-          MediaTimeUpdate(fancyTimeString, percent);  //updates stats div and modal stats div
+          MediaTimeUpdate(currentMediaName + "<br>" + fancyTimeString, percent);  //updates stats div and modal stats div
         }, 100); 
       } else if(event.data == YT.PlayerState.PAUSED) {
         //  alert('video paused');
@@ -650,9 +650,9 @@ export function LoadPrimaryAudioHowl () {
     }
     const primaryAudioParentEl = document.getElementById("primaryAudioParent");
     if (primaryAudioParentEl) {
-      currentAudioFileName = primaryAudioParentEl.dataset.primaryaudiotitle;
+      currentMediaName = primaryAudioParentEl.dataset.primaryaudiotitle;
         
-      console.log("primary audio title " + currentAudioFileName);
+      console.log("primary audio title " + currentMediaName);
     }
     // return primaryAudioHowl;
   }
@@ -666,11 +666,7 @@ export function LoadAmbientAudioHowl () {
 
   if (!ambientAudioHowl && settings && settings.ambient_oggurl) {
       console.log("ambientAudioHowl is null!");
-      // if (settings.hasPrimaryAudioStream) {
-      //   primaryAudioHowl = new Howl({
-      //       src: [settings.primary_mp3url], html5: true
-      //   });
-      // } else {
+     
         ambientAudioHowl = new Howl({
               src: [settings.ambient_mp3url]
           });
@@ -678,12 +674,6 @@ export function LoadAmbientAudioHowl () {
     ambientAudioHowl.load();
     ambientAudioHowl.play();
 
-  
-    // const primaryAudioParentEl = document.getElementById("primaryAudioParent");
-    // currentAudioFileName = primaryAudioParentEl.dataset.primaryaudiotitle;
-      
-    // console.log("primary audio title " + currentAudioFileName);
-    // return primaryAudioHowl;
 }
 
 
@@ -1083,7 +1073,7 @@ export async function createYouTubePlayer() {
               //  ytdeets = getYouTubeAttribution('dQw4w9WgXcQ');
       console.log("tryna load youtube with deets " + JSON.stringify(ytdeets));
      
-     
+      currentMediaName = ytdeets.title;
 
       return new Promise((resolve) => {
         window.youtubePlayer = new YT.Player(youtubeEl, {
