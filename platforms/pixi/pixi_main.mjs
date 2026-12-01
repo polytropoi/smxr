@@ -336,7 +336,7 @@ async function preload() {
     }
   }
   if (pictureGroupsData && pictureGroupsData[0].images.length) {
-    if (pictureGroupsData[0].tags.includes("background") ) {
+    if (pictureGroupsData[0].tags && pictureGroupsData[0].tags.includes("background") ) {
       hasBackgroundPictureGroup = true;
 
 

@@ -378,59 +378,6 @@ wgpu_router.get('/:_id', function (req, res) {
 
     let xrmode =  "xr-mode-ui=\x22XRMode: xr\x22";
 
-    // let tonal = "";
-
-    // let mediapipe = "";
-    
-    // let radix = "";
-
-    // if (sceneResponse.sceneTags.includes("radix")) {
-    //     radix = "@sparkjsdev/radix\x22: \x22https://cdn.jsdelivr.net/npm/@sparkjsdev/radix@0.0.1/dist/radix.module.js\x22,";
-    // }
-    // if (sceneResponse.sceneTags.includes("synth")) { 
-    //     tonal =  "\x22tonal\x22: \x22https://esm.sh/tonal\x22,";
-    // }
-    // if (sceneResponse.sceneTags.includes("mediapipe")) { 
-    //     mediapipe =  "\x22mediapipe\x22: \x22https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.0\x22,";
-
-    // }
-
-    // let  importMap = "<script type=\x22importmap\x22> {\x22imports\x22: {" + 
-         
-    //                 "\x22three\x22: \x22../node_modules/three/build/three.webgpu.js\x22,"+     
-    //                 "\x22three/webgpu\x22: \x22../node_modules/three/build/three.webgpu.js\x22,"+   
-                
-    //                 "\x22three/tsl\x22: \x22../node_modules/three/build/three.tsl.js\x22,"+
-    //                 "\x22three/addons/\x22: \x22../node_modules/three/examples/jsm/\x22,"+
-                
-
-    //                 "\x22three-pathfinding\x22: \x22/platforms/wgpu/src/three-pathfinding.module.js\x22,"+
-    //                 "\x22tsl-textures\x22: \x22/platforms/wgpu/tsl/tsl-textures.js\x22,"+
-    //                     "\x22three-text/three\x22: \x22../node_modules/three-text/dist/three/index.js\x22,"+
-    //                     // "\x22mediapipe\x22: \x22https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.0\x22,"+ // todo alt importmap if "hands", etc..
-
-    //                 // "\x22@tonaljs/tonal\x22: \x22../node_modules/tonal/dist/index.js\x22,"+
-
-                   
-    //                 tonal +
-    //                 radix +
-    //                 mediapipe +
-    //                 // "tonal": "https://esm.sh"
-                    
-                    
-    //                 "\x22rapier\x22: \x22https://cdn.skypack.dev/@dimforge/rapier3d-compat\x22"+
-
-    //                 // "\x22three-html-render\x22: \x22../node_modules/three-html-render/\x22,"+
-    //                 // "\x22three-html-render/polyfill\x22: \x22../node_modules/three-html-render/polyfill.js\x22"+
-    //                     // "\x22three-html-render/polyfill\x22: \x22https://cdn.jsdelivr.net/npm/three-html-render/dist/polyfill.mjs\x22," +
-    //                     // "\x22three-html-render/html-texture\x22: \x22https://cdn.jsdelivr.net/npm/three-html-render/dist/html-texture.js\x22,"+
-    //                     // "\x22three-html-render/interaction-manager\x22: \x22https://cdn.jsdelivr.net/npm/three-html-render/dist/interaction-manager.js\x22"+
-                    
-    //                 "}"+
-    //             "}</script>";
-    
-
-                   
     
     (async () => {
         try {
@@ -1046,60 +993,32 @@ wgpu_router.get('/:_id', function (req, res) {
                 dialogButton = "<div id=\x22threedialog_button\x22><i class=\x22three_dialog_button fas fa-info-circle fa-2x\x22></i></div>";
                
                 sceneManglerButtons = "<div class=\x22show-ui-button\x22 onclick=\x22ShowHideUI()\x22><i class=\x22far fa-eye fa-2x\x22></i></div>";
+                
                 if (!sceneResponse.sceneTextUseModals) {
-                   // renderPanel = "<div visible=\x22false\x22 render_canvas id=\x22renderCanvas\x22 look-at=\x22#player\x22 geometry=\x22primitive: plane; width:1; height:1;\x22 scale=\x221 1 1\x22 position=\x220 3.5 -.25\x22 material=\x22shader: html; transparent: true; width:1024; height:1024; fps: 10; target: #renderPanel;\x22></div>\n";
-                }
+                                  }
                 if (sceneResponse.sceneFlyable) {
-                    // wasd = "extended_wasd_controls=\x22flyEnabled: true; moveSpeed: 4; inputType: keyboard\x22";
                     sceneResponse.sceneCameraMode = "Fly";
                 }
                
                 if (sceneResponse.sceneCameraMode == "Orbit") {
-                   
-                    // joystickScript = "<script type=\x22module\x22 src=\x22../main/vendor/aframe/aframe-orbit-controls.min.js\x22></script>";
-                    
-                    // wasd = "orbit-controls=\x22target: 0 0 0; minDistance: .5; maxDistance: 100; initialPosition: 0 1 -5; enableDamping: true;\x22";
+                  
                 }
                 if (sceneResponse.sceneCameraMode == "Fixed") {
-                    // joystickScript = "";
-                    // joystickContainer = "";
-                    // wasd = "";
+                
                 }
                 if (sceneResponse.sceneCameraMode == "Fixed Rotate") {
-                    // joystickScript = "";
-                    // joystickContainer = "";
-                    // wasd = " rotate_player_camera ";
-                }
-              
                 
-                let spawnInCircle = "";
+                }                
                 if (sceneResponse.sceneNetworking != "None") {
-                    // spawnInCircle = "spawn-in-circle=\x22radius:3;\x22";
+                    //hrm
                 }
 
-                //AFRAME CAMERA
-                let blinkMod = "blink-controls=\x22cameraRig: #cameraRig\x22";
-                // sceneResponse.scenePlayer.playerHeight = 10;
-                // if (useSimpleNavmesh || useNavmesh) {
-                //     // blinkMod = "blink-controls=\x22cameraRig: #cameraRig; collisionEntities: #nav-mesh;\x22"; //only one navmesh for now
-                //     // wasd = "extended_wasd_controls=\x22flyEnabled: false; moveSpeed: "+sceneResponse.scenePlayer.playerSpeed+"; inputType: keyboard\x22 simple-navmesh-constraint=\x22navmesh:#nav-mesh;fall:50; height:"+
-                //     // sceneResponse.scenePlayer.playerHeight+"\x22";
-                // }
-                // console.log("sceneResponse.sceneTags " + sceneResponse.sceneTags);
-                // if (sceneResponse.sceneTags != null && sceneResponse.sceneTags.includes("webgpu")) {
-                //     // blinkMod = "";
-                //     // blinkScript = "";
-                // } 
-                // if (useSimpleNavmesh) { //this lives in navigation.js
-                //     //simple navmesh can use 
-                //     wasd = "extended_wasd_controls=\x22flyEnabled: false; moveSpeed: "+sceneResponse.scenePlayer.playerSpeed+"; inputType: keyboard\x22 simple-navmesh-constraint=\x22navmesh:#nav-mesh;fall:50; height:"+sceneResponse.scenePlayer.playerHeight+"\x22";
-                //     // wasd = "wasd-controls=\x22fly: true; acceleration: 35\x22 ";
-                    
-                // } 
-                // let follower = "";
+
                 if (playerPositions.length) {
                     playerPosition = playerPositions[Math.floor(Math.random() * playerPositions.length)];
                 }
+
+                ///leftovers from aframe mode...
                 ////////////////////////// - THIRD PERSON CAMERA SETUP - //////////////////////////////
                 console.log("sceneCameraMode " + sceneResponse.sceneCameraMode);
                 if (sceneResponse.sceneCameraMode != null && sceneResponse.sceneCameraMode != undefined && sceneResponse.sceneCameraMode.toLowerCase().includes("third person")) {
@@ -1116,19 +1035,12 @@ wgpu_router.get('/:_id', function (req, res) {
                 ///////////////// - First Person camera - /////////////////        
                 } else { 
                     
-                   
-
-                    //////////////////////////////////// FP cameraRig
-                    // cameraRigEntity = "<div id=\x22cameraRig\x22 "+movementControls+" initializer "+
                     if (!sceneResponse.scenePlayer) {
                         sceneResponse.scenePlayer = {};
                         sceneResponse.scenePlayer.playerSpeed = 2;
                     }
 
-
-
                 }
-             //end AFrame scene variations
 
             let webxrEnv = "default";
             let shadow = "";
@@ -1149,112 +1061,7 @@ wgpu_router.get('/:_id', function (req, res) {
                 sceneEnvironmentSettings.sceneDefaultNavmesh = sceneResponse.sceneDefaultNavmesh;
                 sceneEnvironmentSettings.sceneDefaultSurface = sceneResponse.sceneDefaultSurface;
                 sceneEnvironmentSettings.sceneDefaultCollider = sceneResponse.sceneDefaultCollider;
-                // infiniteGridScript = "<script src=\x22../platforms/wgl/src/InfiniteGridHelper.js\x22></script>";
-                // if (sceneResponse.sceneTags != null && sceneResponse.sceneTags.includes('no dressing')) {
-                //      sceneEnvironmentSettings.dressing = false;
-                // }
-                
             }
-            // if (sceneResponse.sceneEnvironmentPreset != null && sceneResponse.sceneEnvironmentPreset != "none" && sceneResponse.sceneEnvironmentPreset != "" ) { //nah, all for aframe..
-
-            
-                // webxrEnv = sceneResponse.sceneEnvironmentPreset;
-                // enviromentScript = "<script type=\x22module\x22 src=\x22../main/src/component/aframe-environment-component_m3.js\x22></script>";
-                // let ground = "ground: hills;";
-                // let dressing = "";
-                // let skycolor = "";
-                // let groundcolor = "";
-                // let groundcolor2 = "";
-                // let dressingcolor = "";
-                // let horizoncolor = "";
-                
-                // let fog = "";
-                // let tweakColors = "";
-                // let hasColorMods = false;
-                // //if any of the default colors have changed, use them
-                // if (sceneResponse.sceneColor1 != "#808080" || sceneResponse.sceneColor2 != "#808080" || sceneResponse.sceneColor3 != "#808080" || sceneResponse.sceneColor1 != "#808080") {
-                //     hasColorMods = true;
-                // }
-                // if (webxrEnv == "none") {
-                //     ground = "ground: none;"
-                // }
-
-                // if (sceneResponse.sceneTags != null && sceneResponse.sceneTags.includes('no dressing')) {
-                //     dressing = "dressing: none;"
-                // }
-                
-                // if (sceneResponse.sceneUseFloorPlane && sceneResponse.sceneFloorplaneTexture.toLowerCase() == "none") {
-                //     ground = "ground: none;"
-                //     dressing = "dressing: none;"
-                // } else if (sceneResponse.sceneUseFloorPlane && sceneResponse.sceneFloorplaneTexture != null && sceneResponse.sceneFloorplaneTexture.toLowerCase() == "flat") {
-                //     ground = "ground: flat; dressing: none;"
-                //     dressing = "dressing: none;"
-                // } else if  (sceneResponse.sceneFloorplaneTexture != null && sceneResponse.sceneFloorplaneTexture.length > 3) {
-                //     ground = "ground: " + sceneResponse.sceneFloorplaneTexture.toLowerCase() +"; "; //needs refactor to...?
-                // }
-
-                // if (sceneResponse.sceneUseDynamicShadows) {
-                //     shadow = "shadow: true; shadowSize: 50;"
-                // } else {
-                //     shadow = " shadow: false ";
-                // }
-                
-                // if (sceneResponse.sceneTweakColors) {
-                //     // tweakColors = "mod-colors"; //need to animate
-                //     // envLighting = "lighting: none";
-                // }
-                
-                // if (!sceneResponse.sceneUseDynamicSky) {
-                //     envLighting = "lighting: none";
-                // }
-                
-                // if (sceneResponse.sceneUseSceneFog) {
-                //     let fogDistance = sceneResponse.sceneSkyRadius / 2 
-                //     fogSettings = "fog=\x22type: exponential; density:" +sceneResponse.sceneGlobalFogDensity+ "; near: 1; far: "+fogDistance+"; color: " +sceneResponse.sceneColor2 + "\x22";
-                //     fog = "fog: " +sceneResponse.sceneGlobalFogDensity+ ";";
-                // } else {
-                //     fogSettings = "";
-                //     fog = "";
-                // }
-                
-                // if (hasColorMods && sceneResponse.sceneColor1 != null && sceneResponse.sceneColor1.length > 3 && sceneResponse.sceneColorizeSky) {
-                //     skycolor = "skyColor: " + sceneResponse.sceneColor1 + ";";
-                // }
-                
-                // if (hasColorMods && sceneResponse.sceneColor2 != null && sceneResponse.sceneColor2.length > 3 && sceneResponse.sceneColorizeSky) {  
-                //     horizoncolor = "horizonColor: " + sceneResponse.sceneColor2 + ";";
-                // } 
-                // if (hasColorMods && sceneResponse.sceneColor3 != null && sceneResponse.sceneColor3.length > 3) { 
-                //     groundcolor = "groundColor: " + sceneResponse.sceneColor3 + ";";
-                // }
-                // if (hasColorMods && sceneResponse.sceneColor4 != null && sceneResponse.sceneColor4.length > 3) {
-                //     dressingcolor = "dressingColor: " + sceneResponse.sceneColor4 + ";";
-                //     groundcolor2 = "groundColor2: " + sceneResponse.sceneColor4 + ";";
-                // }
-
-                // aframeEnvironment = "<div id=\x22enviroEl\x22 environment=\x22preset: "+webxrEnv+"; groundYScale: 5; playArea: 1.5; "+ground+" "+groundcolor+" "+groundcolor2+" "+dressing+" "+fog+" "+shadow+" "+dressingcolor+" "+skycolor+" "+horizoncolor+
-                // " "+envLighting+";\x22 hide-on-enter-ar "+tweakColors+"></div>";
-
-            // } else {
-                // if (sceneResponse.sceneUseDynamicSky) {
-                //     if (sceneResponse.sceneUseDynamicShadows) {
-                //         shadow = " light=\x22castShadow: true\x22 ";
-                //     }
-
-                //     if (sceneResponse.sceneSunVector) {
-                //         sunVector = sceneResponse.sceneSunVector;
-                //     }
-                //     if (sceneResponse.sceneSunIntensity) {
-                //         intensity = sceneResponse.sceneSunIntensity;
-                //     }
-
-                //     let skyRad = parseInt(sceneResponse.sceneSkyRadius) - (parseInt(sceneResponse.sceneSkyRadius) * .2);
-                //     skySettings =  "<a-sky hide-on-enter-ar id=\x22skyEl\x22 color=\x22" + sceneResponse.sceneColor1 + "\x22 radius=\x22" + skyRad + "\x22 mod_sky=\x22enabled: true; color: "+sceneResponse.sceneColor1+";\x22></a-sky>";
-                //     lightEntities = "<a-light visible=\x22true\x22 show-in-ar-mode id=\x22real-light\x22 type=\x22directional\x22 "+shadow+" position=\x221 1 1\x22 color=\x22"+sceneResponse.sceneColor1+"\x22 "+
-                //     "groundColor=\x22"+sceneResponse.sceneColor2+"\x22 intensity=\x221.5\x22 target=\x22#directionaltarget\x22><div id=\x22directionaltarget\x22 position=\x22"+sunVector+"\x22></div></a-light>" +
-                //     "<a-light type='ambient' intensity=\x22.5\x22 color='" + sceneResponse.sceneColor2 + "'></a-light>";    
-                // }
-            // }
             sceneResponse.scenePostcards = sceneData.scenePostcards;
             if (sceneResponse.sceneColor1 != null && sceneResponse.sceneColor1.length > 3) {
                 //
@@ -1272,6 +1079,7 @@ wgpu_router.get('/:_id', function (req, res) {
                 fogSettings = "";
             }
             
+            //umm...
             if (sceneResponse.sceneSkyParticles != undefined && sceneResponse.sceneSkyParticles != null && sceneResponse.sceneSkyParticles != "None") { 
                 if (sceneResponse.sceneSkyParticles.toLowerCase() == "dust") {
                     skyParticles = "<div position=\x220 0 0\x22 sky_particle_points=\x22type: dust\x22></div>";
@@ -1337,8 +1145,7 @@ wgpu_router.get('/:_id', function (req, res) {
                 sceneEnvironmentSettings.sceneUseHeightmap = sceneResponse.sceneUseHeightmap;
 
                 sceneEnvironmentSettings.sceneHeightmap = sceneResponse.sceneHeightmap;
-                sceneEnvironmentSettings.sceneHeightmap.url = "https://realitymangler.com/assets/heightmaps/" + sceneResponse.sceneHeightmap.name + ".jpg";
-
+                sceneEnvironmentSettings.sceneHeightmap.url = "https://realitymangler.com/assets/heightmaps/" + sceneResponse.sceneHeightmap.name + ".jpg"; //ug
 
             }
             
@@ -1387,57 +1194,6 @@ wgpu_router.get('/:_id', function (req, res) {
                 }
             }
 
-
-            // deprecated...?
-            ///////////////////// location "placeholders" used for "cloud markers" /////////////////////////////////
-
-            // if (locationPlaceholders.length > 0) { //nah, just do on client
-            //     for (let i = 0; i < locationPlaceholders.length; i++) {
-            //         //use the "cloud_marker" component for certain markertypes () TODO rename it to mod_location // nope
-            //         let scale = 1;
-            //         let rot = 0;
-            //         if (locationPlaceholders[i].markerObjScale && locationPlaceholders[i].markerObjScale != 0 && locationPlaceholders[i].markerObjScale != "") { //deprecated, using non-u scaling now..
-            //             scale = locationPlaceholders[i].markerObjScale; 
-            //         }
-            //         const xscale = locationPlaceholders[i].xscale != null ? locationPlaceholders[i].xscale : scale;
-            //         const yscale = locationPlaceholders[i].yscale != null ? locationPlaceholders[i].yscale : scale;
-            //         const zscale = locationPlaceholders[i].zscale != null ? locationPlaceholders[i].zscale : scale;   
-            //         const xrot = locationPlaceholders[i].eulerx != null ? locationPlaceholders[i].eulerx : rot;
-            //         const yrot = locationPlaceholders[i].eulery != null ? locationPlaceholders[i].eulery : rot;
-            //         const zrot = locationPlaceholders[i].eulerz != null ? locationPlaceholders[i].eulerz : rot;
-
-            //         // if (useArParent || (locationPlaceholders[i].tags && (locationPlaceholders[i].tags.includes("ar child") ||  locationPlaceholders[i].tags.includes("archild")))) { //used for hit test
-                            
-            //         //     arChildElements = arChildElements + "<div data-isvisible=\x22yes\x22 id=\x22"+locationPlaceholders[i].timestamp+"\x22 class=\x22activeObjexGrab activeObjexRay envMap "+
-            //         //     "placeholders\x22 cloud_marker=\x22phID: "+locationPlaceholders[i].phID+"; xpos: "+locationPlaceholders[i].x+"; ypos: "+locationPlaceholders[i].y+"; zpos: "+locationPlaceholders[i].z+";" +
-            //         //     "xrot: "+xrot+"; yrot: "+yrot+"; zrot: "+zrot+"; targetElements: "+locationPlaceholders[i].targetElements+"; " +
-            //         //     "mediaID: "+locationPlaceholders[i].mediaID+"; mediaName: "+locationPlaceholders[i].mediaName+"; "+
-            //         //     "xscale: "+xscale+"; yscale: "+yscale+"; zscale: "+zscale+"; objectID: "+locationPlaceholders[i].objectID+"; modelID: "+locationPlaceholders[i].modelID+"; model: "+
-            //         //     locationPlaceholders[i].model+"; markerType: "+locationPlaceholders[i].markerType+";  tags: "+locationPlaceholders[i].locationTags+"; isNew: false; name: "+
-            //         //     locationPlaceholders[i].name+"; description: "+locationPlaceholders[i].description+";eventData: "+locationPlaceholders[i].eventData+"; timestamp: "+locationPlaceholders[i].timestamp+";\x22 "+
-            //         //     skyboxEnvMap+ " position=\x22"+locationPlaceholders[i].x+" "+locationPlaceholders[i].y+ " " +locationPlaceholders[i].z+"\x22 rotation=\x22"+locationPlaceholders[i].eulerx+" "+locationPlaceholders[i].eulery+ " " +locationPlaceholders[i].eulerz+"\x22></div>";
-            //         // } else {
-            //             // placeholderEntities = placeholderEntities + "<div data-isvisible=\x22yes\x22 id=\x22"+locationPlaceholders[i].timestamp+"\x22 class=\x22activeObjexGrab activeObjexRay envMap "+
-            //             // "placeholders\x22 cloud_marker=\x22phID: "+locationPlaceholders[i].phID+"; xpos: "+locationPlaceholders[i].x+"; ypos: "+locationPlaceholders[i].y+"; zpos: "+locationPlaceholders[i].z+";" +
-            //             // "xrot: "+xrot+"; yrot: "+yrot+"; zrot: "+zrot+"; targetElements: "+locationPlaceholders[i].targetElements+"; " +
-            //             // "mediaID: "+locationPlaceholders[i].mediaID+"; mediaName: "+locationPlaceholders[i].mediaName+"; "+
-            //             // "xscale: "+xscale+"; yscale: "+yscale+"; zscale: "+zscale+"; objectID: "+locationPlaceholders[i].objectID+"; modelID: "+locationPlaceholders[i].modelID+"; model: "+
-            //             // locationPlaceholders[i].model+"; markerType: "+locationPlaceholders[i].markerType+";  tags: "+locationPlaceholders[i].locationTags+"; isNew: false; name: "+
-            //             // locationPlaceholders[i].name+"; description: "+locationPlaceholders[i].description+";eventData: "+locationPlaceholders[i].eventData+"; timestamp: "+locationPlaceholders[i].timestamp+";\x22 "+
-            //             // skyboxEnvMap+ " position=\x22"+locationPlaceholders[i].x+" "+locationPlaceholders[i].y+ " " +locationPlaceholders[i].z+"\x22 rotation=\x22"+locationPlaceholders[i].eulerx+" "+locationPlaceholders[i].eulery+ " " +locationPlaceholders[i].eulerz+"\x22></div>";
-            //         // }
-            //         var buff = Buffer.from(JSON.stringify(locationPlaceholders[i])).toString("base64");
-            //         cloudMarkerElements = cloudMarkerElements + "<div id=\x22"+locationPlaceholders[i].timestamp+"\x22 class=\x22cloud_marker\x22 data-eldata="+buff+"></div>";
-            //         // let localEl = document.createElement("div");
-            //         //           document.body.appendChild(localEl);
-            //         //           localEl.classList.add("local_marker");
-            //         //           localEl.id = data.timestamp;
-            //         //           localEl.setAttribute("data-eldata", JSON.stringify(data));
-                
-            //     }
-            // }
-
-
             ///////////////// scene models //////////////////
             let modelz = [];
             console.log("sceneModelss : " + JSON.stringify(sceneResponse.sceneModels));
@@ -1446,37 +1202,26 @@ wgpu_router.get('/:_id', function (req, res) {
                 const query = {"_id": {$in : m_ids}};
                 const models = await RunDataQuery("models", "find", query);
                 // console.log("sceneModels " + JSON.stringify(models));
-                    for (let model of models) {
-                        console.log("model " + JSON.stringify(model));
-                        if (model.item_type == "glb") {
-                            const url = await ReturnPresignedUrl(process.env.ROOT_BUCKET_NAME, 'users/' + model.userID + "/gltf/" + model.filename, 6000);
-                            model.url = url;
-                            modelz.push(model);
-                        } else if (model.item_type == "splat") {
-                            const url = await ReturnPresignedUrl(process.env.ROOT_BUCKET_NAME, 'users/' + model.userID + "/splat/" + model.filename, 6000);
-                            model.url = url;
-                            modelz.push(model);
-                        }
+                for (let model of models) {
+                    console.log("model " + JSON.stringify(model));
+                    if (model.item_type == "glb") {
+                        const url = await ReturnPresignedUrl(process.env.ROOT_BUCKET_NAME, 'users/' + model.userID + "/gltf/" + model.filename, 6000);
+                        model.url = url;
+                        modelz.push(model);
+                    } else if (model.item_type == "splat") {
+                        const url = await ReturnPresignedUrl(process.env.ROOT_BUCKET_NAME, 'users/' + model.userID + "/splat/" + model.filename, 6000);
+                        model.url = url;
+                        modelz.push(model);
                     }
-                
-                    console.log("sceneModelz " + JSON.stringify(modelz));
-                // for (let i = 0; i < sceneResponse.sceneModels.length; i++) {
-                //     var oo_id = ObjectId.createFromHexString(sceneResponse.sceneModels[i].toString());
-                //     const query = {"_id": oo_id};
-                //     const model = await RunDataQuery("models", "findOne", query);
-                //     if (model && model.userID) {
-                //         const url = await ReturnPresignedUrl(process.env.ROOT_BUCKET_NAME, 'users/' + model.userID + "/gltf/" + model.filename, 6000);
-                //         model.url = url;
-                //         modelz.push(model);
-                //     }
-                // }
-
+                }
+            
+                console.log("sceneModelz " + JSON.stringify(modelz));
+            
                 const buff = Buffer.from(JSON.stringify(modelz)).toString("base64");
                 sceneModelsData = "<div id=\x22sceneModels\x22 data-models='"+buff+"'></div>";
             }
 
         ///////////////// available scenes ///////////////////// 
-
 
         const query = {$and: [{"sceneDomain": sceneResponse.sceneDomain}, {sceneShareWithPublic: true }]};
         const available_scenes = await RunDataQuery("scenes", "find", query);
@@ -2185,7 +1930,9 @@ wgpu_router.get('/:_id', function (req, res) {
                 let youtubeVolume = sceneResponse.sceneMediaAudioVolume != undefined ? sceneResponse.sceneMediaAudioVolume : 80;
                 for (let i = 0; i < sceneResponse.sceneYouTubeIDs.length; i++) {
                     youtubeContent = "<div width=\x22240\x22 id=\x22youtubeElement\x22 data-yt_id=\x22"+
-                    sceneResponse.sceneYouTubeIDs[i]+"\x22 data-sceneTitle=\x22"+sceneResponse.sceneTitle+"\x22 data-player_model_url=\x22https://servicemedia.s3.amazonaws.com/assets/models/youtubeplayer2.glb\x22></div>"+
+                    sceneResponse.sceneYouTubeIDs[i]+"\x22 data-sceneTitle=\x22"+sceneResponse.sceneTitle+"\x22"+
+                    // " data-player_model_url=\x22https://servicemedia.s3.amazonaws.com/assets/models/youtubeplayer2.glb\x22>
+                    "</div>"+
                     "<script>\n"+
                         "var tag = document.createElement('script');\n"+
                         "tag.src = \x22//www.youtube.com/iframe_api\x22;\n"+
@@ -2506,34 +2253,7 @@ wgpu_router.get('/:_id', function (req, res) {
                     
 
                     }
-                    // if (picture_item.hasAlphaChannel && scatterPics) {
-                    //     imageEntities = imageEntities + "<div "+link+""+lookat+" geometry=\x22primitive: plane; height: 10; width: 10\x22 material=\x22shader: flat; transparent: true; src: #smimage" + index + "; alphaTest: 0.5;\x22"+
-                    //     " position=\x22"+position+"\x22 rotation=\x22"+rotation+"\x22 visible='true'>"+caption+"</div>";
-                    // } else {
-                    //     console.log("picture_item.orientation " + picture_item);
-                    //     if (picture_item.orientation != "equirectangular" && picture_item.orientation != "Equirectangular" && scatterPics) {  //what if linkType is undefined?
-
-                    //         if (picture_item.orientation == "portrait" || picture_item.orientation == "Portrait") {
-                    //             imageEntities = imageEntities + "<div "+link+""+lookat+"  mod-materials=\x22index:"+
-                    //             index+"\x22 gltf-model=\x22#portrait_panel\x22 material=\x22shader: flat; src: #smimage" + index + "; alphaTest: 0.5;\x22"+
-                    //             " position=\x22"+position+"\x22 rotation=\x22"+rotation+"\x22 visible='true'>"+caption+"</div>";
-                    //             modelAssets = modelAssets + "<div id=\x22portrait_panel\x22 crossorigin=\x22anonymous\x22 src=\x22https://servicemedia.s3.amazonaws.com/assets/models/panel5c.glb\x22></div>\n";
-                    //         } else if (picture_item.orientation == "square" || picture_item.orientation == "Square") {
-                    //             imageEntities = imageEntities + "<div "+link+""+lookat+"  mod-materials=\x22index:"+
-                    //             index+"\x22 gltf-model=\x22#square_panel\x22 scale=\x223 3 3\x22 material=\x22shader: flat; src: #smimage" + index + "; alphaTest: 0.5;\x22"+
-                    //             " position=\x22"+position+"\x22 rotation=\x22"+rotation+"\x22 visible='true'>"+caption+"</div>";
-                    //         } else if (picture_item.orientation == "circle" || picture_item.orientation == "Circle") {
-                    //             imageEntities = imageEntities + "<div "+link+""+lookat+"  mod-materials=\x22index:"+
-                    //             index+"\x22 gltf-model=\x22#circle_panel\x22 material=\x22shader: flat; src: #smimage" + index + "; alphaTest: 0.5;\x22"+
-                    //             " position=\x22"+position+"\x22 rotation=\x22"+rotation+"\x22 visible='true'>"+caption+"</div>";
-                    //             modelAssets = modelAssets + "<div id=\x22circle_panel\x22 crossorigin=\x22anonymous\x22 src=\x22https://servicemedia.s3.amazonaws.com/assets/models/panelcircle1.glb\x22></div>\n";
-                    //         } else {
-                    //             imageEntities = imageEntities + "<div "+link+""+lookat+"  mod-materials=\x22index:"+
-                    //             index+"\x22 gltf-model=\x22#landscape_panel\x22 material=\x22shader: flat; src: #smimage" + index + "; alphaTest: 0.5;\x22"+
-                    //             " position=\x22"+position+"\x22 rotation=\x22"+rotation+"\x22 visible='true'>"+caption+"</div>";
-                    //         }
-                    //     }
-                    // }
+                  
                 }
                 var buff = Buffer.from(JSON.stringify(scenePictureItems)).toString("base64");
                 scenePicturesData = "<div id=\x22scenePicturesData\x22 data-scene-pictures='"+buff+"'></div>";

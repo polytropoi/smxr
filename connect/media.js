@@ -1067,7 +1067,7 @@ export async function createYouTubePlayer() {
     
     let youtubeEl = document.getElementById("youtubeElement");
     let yt_id = youtubeEl.getAttribute('data-yt_id');
-    let yt_player_model = youtubeEl.getAttribute('data-player_model_url');
+    // let yt_player_model = youtubeEl.getAttribute('data-player_model_url');
     if (youtubeEl && yt_id) {
       ytdeets = await getYouTubeAttribution(yt_id.toString());
               //  ytdeets = getYouTubeAttribution('dQw4w9WgXcQ');
