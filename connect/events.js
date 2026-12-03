@@ -350,11 +350,14 @@ function LoopTimedEvent(keyType, duration, keydata, keytags) {
       if (!pauseLoops) {
 
          console.log("tryna displatch looped timed_event " + keyType);
-         timed_event.details.keytype = keyType;
-         timed_event.details.keyduration = duration;
-         timed_event.details.keydata = keydata;
-         timed_event.details.keytags = keytags;
-
+         const details = {};
+         
+         details.keytype = keyType;
+         details.keyduration = duration;
+         details.keydata = keydata;
+         details.keytags = keytags;
+         timed_event.details = details;
+         
          eventEl.dispatchEvent(timed_event);
 
          if (keyType == "Next") {

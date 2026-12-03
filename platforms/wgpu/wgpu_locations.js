@@ -64,6 +64,8 @@ export let picPlaces = [];
 
 export let navmesh;
 
+let navmeshScale = 100;
+
 export let playerPosition;
 
 export let kinematicAgentMeshes = []; //children of navagents, for physics collisions
@@ -440,7 +442,7 @@ export async function InitLocations() {
                 await InitSystems();
                 // LoadLocalMods();
                 eventEl.addEventListener('location-event', LocationEvent);
-                await LoadLocationObjex(); 
+                
                 allSceneObjex = [...groundObjex, ...activeObjex];
                 
             }
@@ -552,7 +554,11 @@ export async function LoadLocationObjex() { // wait to load these, might need na
             // console.log("count is " + count);
 
             if (locationObjex[i].locationData.markerType == "character") {
+                await navmesh != null;
+                await pathfinding != null;
+
                 animationData[locationData[i].timestamp] = animations;
+
                 for (let z = 0; z < count; z++) {
                     console.log("tryna clone a character mesh " + z);
                     // scene.add(model);
@@ -611,7 +617,16 @@ export async function LoadLocationObjex() { // wait to load these, might need na
                     const zscale = locationObjex[i].locationData.zscale ? parseFloat(locationObjex[i].locationData.zscale) : 1;
                     const random = clamp(Math.random() * 2, .75, 1.25);
                     console.log("tryna scale sceneObjectID " + sceneObjectID + "  " + xscale + " " + yscale + " " + zscale);
-                    clonedModel.position.set(0,-50,0);
+
+
+
+                                            const randomPoint = randomNavmeshPoint();
+                        // if (randomPoint) {
+                            const randomX = randomPoint.x;
+                            const randomY = randomPoint.y;
+                            const randomZ = randomPoint.z;
+                    clonedModel.position.set(randomX, randomY, randomZ);
+
                     
                     clonedModel.scale.set(xscale * random, yscale * random, zscale * random);
                     scene.add(clonedModel);
@@ -636,10 +651,8 @@ export async function LoadLocationObjex() { // wait to load these, might need na
                         // const sceneObjectInstance = {sceneObjectID : sceneObject};
                         // sceneObjects.push(sceneObject);
                     // sceneObjectInstance.
-                    await navmesh != null;
-                    await pathfinding != null;
 
-                    await CreateNPCAgent(null, clonedModel, animations, z.toString(), locationObjex[i].locationData, locationObjex[i].objectData, sceneObjectID);
+                    await CreateNPCAgent(false, clonedModel, animations, z.toString(), locationObjex[i].locationData, locationObjex[i].objectData, sceneObjectID);
                     kinematicAgentMeshes.push(physicsColliderMesh); //load later after settledown
 
                     // const body = await getModelKinematicBody(physicsColliderMesh, locationObjex[i].locationData, locationObjex[i].objectData); //pass the index too
@@ -650,19 +663,29 @@ export async function LoadLocationObjex() { // wait to load these, might need na
                 if (count != 1) {
                     await pathfinding;
                     for (let zm = 0; zm < count; zm++) {
-                        // console.log("tryna place an object " + zm + " " + locationObjex[i].locationData.name + " " + locationObjex[i].modelData.modelURL);
+                        console.log("tryna place an object " + zm + " " + locationObjex[i].locationData.name + " " + locationObjex[i].modelData.modelURL);
                         //     }
                         // } else {
                         const clonedObject = model.clone();
                         const sceneObjectID = locationObjex[i].locationData.timestamp + "_" + zm.toString() + "_" + Math.floor(Date.now()/1000);
                         locationObjex[i].objectData.sceneObjectID = sceneObjectID;
 
+                        let randomX, randomY, randomZ;
+
+                        //initial clone positions
                         const randomPoint = randomNavmeshPoint();
-                        const x = randomPoint.x;
-                        const y = randomPoint.y;
-                        const z = randomPoint.z;
+                        // if (randomPoint) {
+                            randomX = randomPoint.x;
+                            randomY = randomPoint.y;
+                            randomZ = randomPoint.z;
+                        // } else { //navmesh is absent or not ready
+                        //     randomX = (Math.random() - 0.5) * 100;
+                        //     randomZ = (Math.random() - 0.5) * 100;
+                        //     randomY = .5;
+                        // }
+                       
                         clonedObject.scale.set(1,1,1);
-                        clonedObject.position.set(x,y,z);
+                        clonedObject.position.set(randomX,randomY,randomZ);
                         clonedObject.name = locationObjex[i].locationData.timestamp;
                         scene.add(clonedObject);
                         clonedObject.visible = true;
@@ -684,7 +707,7 @@ export async function LoadLocationObjex() { // wait to load these, might need na
                             }
                         });
                         console.log("tryna place an object " + zm + " sceneObjectID " + sceneObjectID);
-                        const sceneObject = new SceneObject(clonedObject, locationObjex[i].objectData, locationObjex[i].locationData, false, null, false);
+                        const sceneObject = new SceneObject(clonedObject, locationObjex[i].objectData, locationObjex[i].locationData, false, null, true);
                         sceneObjects[sceneObjectID.toString()] = sceneObject;
                         
                         // const sceneObjectInstance = {sceneObjectID : sceneObject};

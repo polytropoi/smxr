@@ -16,7 +16,7 @@ import { tileablePictures } from './wgpu_media.js';
 
 import { SetGeneratedSurface, surface } from './wgpu_instance.js';
 
-import { SetGeneratedNavmesh } from './wgpu_locations.js';
+import { createDefaultNavmesh, SetGeneratedNavmesh } from './wgpu_locations.js';
 
 import { camera, controls } from './wgpu_controls.js';
 
@@ -89,6 +89,7 @@ const animatedColor2 = vec3(
 	b2
 );
 
+export let sceneExtent = 100; //modded by sceneSkyRadius
 //for tweaked colors, lerp between
 
 
@@ -338,6 +339,7 @@ async function applyDisplacementMapToGeometry(geometry, displacementMapTexture, 
   return geometry;
 }
 
+
 export async function InitGround(options) {
 
 	console.log("tryna InitGround with options " + JSON.stringify(options));
@@ -350,6 +352,7 @@ export async function InitGround(options) {
 		x = settings.sceneSkyRadius - (settings.sceneSkyRadius * .1);
 		y = settings.sceneSkyRadius - (settings.sceneSkyRadius * .1);
 		radius = settings.sceneSkyRadius / 2;
+		sceneExtent = x; //?
 	}
 	if (options.type == "circle") {
 		
@@ -374,8 +377,10 @@ export async function InitGround(options) {
 		}
 		uvAttribute.needsUpdate = true;
 	} else {
-		// groundSize = settings.sceneSkyRadius * 2
-		groundGeometry = new THREE.PlaneGeometry(Math.floor(x),Math.floor(y),128,128);
+		// groundSize = settings.sceneSkyRadius 
+		console.log("tryna initground flat " + x + " x " + y);
+		groundGeometry = new THREE.PlaneGeometry(Math.floor(x),Math.floor(y),12,12);
+		// groundGeometry = new THREE.PlaneGeometry(256,256,128,128);
 	}
 		
 	if (options && options.type == "tsl noise") {
@@ -683,14 +688,16 @@ export async function InitGround(options) {
 		if (options.addNavmesh) {
 			
 
-			const navigationMesh = new THREE.Mesh(groundGeometry, navmaterial);
+			// const navigationMesh = new THREE.Mesh(groundGeometry, navmaterial);
 
-			// navigationMesh.rotateX(-Math.PI / 2);
-			scene.add(navigationMesh);
-			navigationMesh.rotation.x = -Math.PI / 2;
-			navigationMesh.position.set(0,.1,0);
+			// // navigationMesh.rotateX(-Math.PI / 2);
+			// scene.add(navigationMesh);
+			// navigationMesh.rotation.x = -Math.PI / 2;
+			// navigationMesh.position.set(0,0,0);
 
-			SetGeneratedNavmesh(navigationMesh);
+			// SetGeneratedNavmesh(navigationMesh);
+			const navmeshData = {x: 0, y: 0, z: 0, xscale: x, yscale: y, zscale: y}
+			createDefaultNavmesh(navmeshData);
 
 		} 
 		if (options.addSurface) {

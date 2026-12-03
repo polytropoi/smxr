@@ -371,13 +371,13 @@ export async function InstanceOnSurface (model, count, scaleFactor, yMod, shader
                 const sceneObjectID = locData.timestamp + "_" + i;
                 const animations = [];
                 // const z = 1;
-                await navmesh != null;
-                await pathfinding != null;
-                if (navmesh && pathfinding) {
-                    // console.log("tryna instance a navagent...");
+                // await navmesh != null;
+                // await pathfinding != null;
+                // if (navmesh && pathfinding) {
+                    console.log("tryna instance a navagent...");
                     await CreateNPCAgent(true, null, animations, i.toString(), locData, locData.objectData, sceneObjectID, scale);
                 
-                }
+                // }
             }
             dummy.updateMatrix(); // Update matrix based on position/rotation
             for (let m = 0; m < instancedMeshes.length; m++) {

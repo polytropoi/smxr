@@ -1,7 +1,8 @@
 import { fancyTimeFormat, fancyTimeString, youtubeIsPlaying, TransportPlayButton, sceneTextItems,  
           InitAmbientSlider, InitPrimarySlider, InitTriggerSlider, NextButton, PreviousButton, FastForwardButton, 
           RewindButton, primaryAudioHowl, PrimaryAudioPlayPauseToggle, GetCurrentPrimaryAudioTime, 
-          LoadPrimaryAudioHowl, playVideo, pauseVideo} from "./media.js";
+          LoadPrimaryAudioHowl, playVideo, pauseVideo,
+          youtubeData, youtubeReady} from "./media.js";
 import { dequip_event, equip_inventory_object_event, drop_inventory_object_event, timedEventsListenerMode, timeKeysData, tkStarttimes, 
         PauseIntervals, SetTimedEventsListenerMode, SetTimeKeysData, SetPrimaryAudioEventsData, InitAudioViz, SendLocationEvent } from "./events.js";
 import { settings, profile } from "./settings.js";
@@ -1822,7 +1823,7 @@ export function PlayPauseMedia () {
 
     } else if (timedEventsListenerMode.toLowerCase() == "youtube") {
       
-      if (window.youtubePlayer != null) {
+      if (window.youtubePlayer && youtubeReady && youtubeData) {
         if (!youtubeIsPlaying) {
           console.log("tryna play youtube");
           PauseIntervals(false);

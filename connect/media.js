@@ -56,9 +56,9 @@ let transportTimeStatsEl = null;
 
 let youtubeState = "";
 let youtubeTitleEl = "";
-let youtubeData; //transport time, etc
+export let youtubeData; //transport time, etc
 let ytdeets = ""; //title, author, credits
-
+export let youtubeReady = false;
 
 
 export function AudioIsPlaying(audioElement) { //traditional audio elements, not howls or tones
@@ -204,6 +204,7 @@ export function onYouTubeIframeAPIReady () { //must be global, called when youtu
     }
     
 
+
     if (youtubeData && youtubeTitleEl) {
       console.log("gots youtubedata for " + JSON.stringify(youtubeData));
       // let titlestring = youtubeData.author + "\n" + youtubeData.title;
@@ -221,6 +222,7 @@ export function onYouTubeIframeAPIReady () { //must be global, called when youtu
           // InitAFrameYouTubePlayer();
         }
       }, 1000); 
+
     } else {
       if (settings.volumeMedia) {
         console.log("tryna set youtube player volume to " + settings.volumeMedia);
@@ -230,6 +232,7 @@ export function onYouTubeIframeAPIReady () { //must be global, called when youtu
       }
         youtube_player.player_status_update("ready");
     }  
+        youtubeReady = true;
   }
 
   function changeBorderColor(playerStatus) { 
@@ -1067,6 +1070,7 @@ export async function createYouTubePlayer() {
     
     let youtubeEl = document.getElementById("youtubeElement");
     let yt_id = youtubeEl.getAttribute('data-yt_id');
+    let yt_player_model = "https://servicemedia.s3.amazonaws.com/assets/models/youtubeplayer2.glb"; //hrm
     // let yt_player_model = youtubeEl.getAttribute('data-player_model_url');
     if (youtubeEl && yt_id) {
       ytdeets = await getYouTubeAttribution(yt_id.toString());

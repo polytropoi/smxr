@@ -47,6 +47,9 @@ export let pictureGroupIndexes = {};
 
 export let beatables = [];
 
+export let useSynth = false;
+
+
 const eventEl = document.getElementById("eventEl");
 export let webcamEl;// = document.createElement("video");
 

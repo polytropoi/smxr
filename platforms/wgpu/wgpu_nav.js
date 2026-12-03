@@ -31,6 +31,7 @@
 
     import { returnMaterial } from './tsl/tsl_materials.js'
     import { instancedAgentMeshes } from './wgpu_instance.js';
+import { sceneExtent } from './wgpu_environment.js';
 
 
 
@@ -118,12 +119,14 @@
 
     export async function CreateNPCAgent (isInstanced, model, animations, index, locationData, objectData, sceneObjectID, scale) { //hrm, not yet...
 
+        console.log("tryna CreateNPCAgent isInstanced " + isInstanced + " locData name " + locationData.name);
         if (!model) {
 
             if (!pathfinding) {
                 console.log("no pathfinding, waiting to create NPCs...");
                 // await new Promise(r => setTimeout(r, 3000));
-                return;
+                await pathfinding;
+                // return;
             } else {
                 await new Promise(r => setTimeout(r, 0));
             }
@@ -146,11 +149,11 @@
         
         const name = locationData.name;
         
-        const pos = randomNavmeshPoint();
-        if (!pos) {
-            return;
-        }
-        model.position.set(pos.x, pos.y, pos.z);
+        // const pos = randomNavmeshPoint();
+        // if (!pos) {
+        //     pos = {x: }
+        // }
+        // model.position.set(pos.x, pos.y, pos.z);
     
         model.userData.locationData = locationData;
         model.userData.objectData = objectData;
@@ -329,9 +332,9 @@
 
     export function randomNavmeshPoint () {
         if (pathfinding) {
-            const randomNode = pathfinding.getRandomNode(ZONE, groupID, new THREE.Vector3(0,0,0), 250);
+            const randomNode = pathfinding.getRandomNode(ZONE, groupID, new THREE.Vector3(0,0,0), sceneExtent);
 
-            // console.log("random navmesh position " + JSON.stringify(randomNode));
+            console.log("random navmesh position " + JSON.stringify(randomNode));
             // randomNode 
             return randomNode;
         } else {
@@ -538,9 +541,9 @@
         // }
         
         if (this.pathfinder===undefined) {
-            console.log("no pathfinder!");
-            this.calculatedPath = [ pt.clone() ];
-            this.setTargetDirection();
+            // console.log("no pathfinder!");
+            // this.calculatedPath = [ pt.clone() ];
+            // this.setTargetDirection();
             return;
         }
             // if (!this.readyToNav) {
@@ -649,6 +652,7 @@
             this.readyToNav = !this.readyToNav;
             // this.isSlerping = !this.isSlerping;
             if (!this.readyToNav) {
+                console.log("tryna pause agent");
                     // this.action = 'idle';
                 if (this.hasAnims) {
                 const randomIndex = Math.floor(Math.random() * this.idleAnims.length);
@@ -885,8 +889,10 @@
         }
         randomPath() {
             
-            this.isPaused = false;
-            this.newPath(randomNavmeshPoint());
+            if (this.pathfinder) {
+                this.isPaused = false;
+                this.newPath(randomNavmeshPoint());
+            }
             
         }
         
@@ -1181,15 +1187,16 @@
                     // }
                 }
             } else {
-                
-                camera.updateMatrixWorld(true);
-                camera.getWorldPosition(this.cameraWorldPosition);
-                agent.lookAt(this.cameraWorldPosition);
-                agent.lookAt(player.position);
-                agent.rotation.x = 0;
-                agent.rotation.z = 0;
-                this.targetPosition = null;
-                this.calculatedPath = [];
+                // if (!this.isInstanced) {
+                    camera.updateMatrixWorld(true);
+                    camera.getWorldPosition(this.cameraWorldPosition);
+                    agent.lookAt(this.cameraWorldPosition);
+                    agent.lookAt(player.position);
+                    agent.rotation.x = 0;
+                    agent.rotation.z = 0;
+                    this.targetPosition = null;
+                    this.calculatedPath = [];
+                // }
                //? 
             //    console.log("paused...");
             }

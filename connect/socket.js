@@ -100,7 +100,9 @@ if (settings && !socket) {
       mySocketID = socket.id;
       socket.emit('join', room, avatarName, "web");
       const disconnectButton = document.getElementById("disconnectButton");
-      disconnectButton.removeAttribute("hidden");
+      if (disconnectButton) {
+         disconnectButton.removeAttribute("hidden");
+      }
    
    });
 

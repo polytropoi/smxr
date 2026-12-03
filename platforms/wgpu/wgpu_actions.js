@@ -145,7 +145,8 @@ export class SceneObject { //things with Actions and fancy params, e.g. characte
         this.sceneInventoryID = objectData.sceneInventoryID;
                 // this.object.userData.sceneObjectInstance = this;
         // this.object.userData.sceneObjectIndex = sceneObjectIndex;
-        console.log("new sceneObject " + this.objectData.sceneObjectID + " mediaID " + this.locData.mediaID + " instanceID " + this.objectData.instanceID + " instanceTags " + JSON.stringify(this.objectData.instanceTags) + " isEquipped " + isEquipped );
+        console.log("new sceneObject " + this.objectData.sceneObjectID + " mediaID " + this.locData.mediaID + " instanceID " + this.objectData.instanceID + " locData.name " + this.locData.name +  
+            " instanceTags " + JSON.stringify(this.objectData.instanceTags) + " isEquipped " + isEquipped + " isNavAgent " +isNavAgent);
 
         this.isEquipped = isEquipped;
         this.fromSceneInventory = objectData.fromSceneInventory;

@@ -28,9 +28,6 @@
 
 	import { InitPathfinding, agents } from './wgpu_nav.js';
 
-	import { getRainbowMaterial } from './tsl/rainbow.js'
-
-	// import { InitSurface, InstanceOnSurface, instancedModels } from './three_instance.js';
 
 	import { InstancedSprites, CreateSprites, } from './wgpu_fx.js';
 
@@ -51,13 +48,13 @@
 
 	import { InitSurface, instancedModels, InstanceOnSurface, surface, InstanceWithPattern, physicsInstancedMeshes, physicsInstancedBodies } from './wgpu_instance.js';
 
-	import { InitLocations, LoadLocationObjex, navmesh, groundObjex, locations, animationMixers, staticObjex, activeObjex, dynamicObjex, locationData, movingMeshes } from './wgpu_locations.js';
+	import { InitLocations, animationMixers, movingMeshes, LoadLocationObjex } from './wgpu_locations.js';
 
 	import Stats from './ui/stats.js';
 	
 	import { SetControls, onKeyDown, onKeyUp, onMouseDown, onMouseMove, onMouseUp, onMouseWheel, player, camera, isReady, UpdateControls, cameraWorldPosition, cameraAtZero } from './wgpu_controls.js';
 	
-	import { InitAudioGroups, InitPictureGroups, ambientAudioController, InitSceneText, mediaPlayersToUpdate, InitVideoGroups, availableScenesData, InitSceneMedia, getWebcamVideo, beatables } from './wgpu_media.js';
+	import { InitAudioGroups, InitPictureGroups, ambientAudioController, InitSceneText, mediaPlayersToUpdate, InitVideoGroups, InitSceneMedia, useSynth } from './wgpu_media.js';
 	
 	import { equipOnLoadEvent, LoadSceneInventory, EquipInventoryCheck } from './wgpu_inventory.js';
 
@@ -300,7 +297,7 @@ import { GoToNext, GoToPrevious } from '../../connect/connect.js';
 				// } else {
 				if (!instancedModels[i].locationData.locationTags.includes("dynamic") || !instancedModels[i].locationData.locationTags.includes("pattern")) { //hrm, need to assign positions in InstanceWithPattern below...
 					console.log("InitSystems instancedModels scale " + scale);
-					InstanceOnSurface(instancedModels[i].model, count, scale, yMod, shader, instancedModels[i].locationData);
+					await InstanceOnSurface(instancedModels[i].model, count, scale, yMod, shader, instancedModels[i].locationData);
 						
 				}
 				
@@ -670,7 +667,13 @@ import { GoToNext, GoToPrevious } from '../../connect/connect.js';
 			}
 	
 		}
+		
+		StartPopup(loadingHeader, 'Loading SceneObjects....', false);
+
+		await LoadLocationObjex(); 
+		
 		StartPopup(loadingHeader, 'Loading Agents....', false);
+		
 		await LoadKinematicAgentMeshes();
 		
 		if (splatObjex.length) {
@@ -908,7 +911,7 @@ import { GoToNext, GoToPrevious } from '../../connect/connect.js';
 
 						let totalForce = event.totalForceMagnitude();
 
-							let collider1 = world.getCollider(handle1);
+						let collider1 = world.getCollider(handle1);
 						let collider2 = world.getCollider(handle2);
 						
 						// Retrieve parent rigid bodies if needed
@@ -930,8 +933,11 @@ import { GoToNext, GoToPrevious } from '../../connect/connect.js';
 						if (colliders[handle1].includes("atom") && colliders[handle2].includes("atom")) {
 							console.log("atom hit");
 						} else {
-							console.log("collision " + colliders[handle1] + " " + colliders[handle2] + " " + JSON.stringify(midpoint) + " force " + totalForce + " distance " + distance);
-							SynthHit(midpoint, totalForce, distance);
+							// if (settings.sceneTags && settings.sceneTags)
+							if (useSynth) {
+								console.log("collision " + colliders[handle1] + " " + colliders[handle2] + " " + JSON.stringify(midpoint) + " force " + totalForce + " distance " + distance);
+								SynthHit(midpoint, totalForce, distance);
+							}
 						}
 					}
 				});

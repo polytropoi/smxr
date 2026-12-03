@@ -473,7 +473,9 @@ export function SetPlayerToLastPosition () { //hrm, need an event for this...
 export function UpdateAvatarName(name) {
    avatarName = name;
    const usernameEl = document.getElementById("userName");
-   usernameEl.innerText = avatarName;
+   if (usernameEl) {
+      usernameEl.innerText = avatarName;
+   }
 }
 // export function UpdatePoiLocations(loc) { //placeholder and poi locations
 //    poiLocations.push(loc);
