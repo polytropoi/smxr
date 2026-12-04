@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 import {scene, InitSystems, showDebug } from './wgpu_main.mjs';
 
-import {SetPlayerLocation, viewportPlaceholder} from './wgpu_controls.js';
+import {SetPlayerLocation, viewportPlaceholder, player} from './wgpu_controls.js';
 
 import { settings } from '../../../connect/settings.js'; 
 
@@ -41,6 +41,8 @@ import { PsychNoiseMaterial } from './wgpu_fx.js';
 
 const eventEl = document.getElementById("eventEl");
 
+export const footerTextEl = document.getElementById("footer-text");
+
 export let locations = {};
 
 export let locationData; //this should be an array, read from data-attributes
@@ -73,6 +75,9 @@ export let kinematicAgentMeshes = []; //children of navagents, for physics colli
 export let allSceneObjex = []; //ground and active and static
 
 export let videoMeshes = {};
+
+let pointsOfInterest = [];
+let poiIndex = -1;
 
 // export let beatables = [];
 export async function LoadModel(url) {
@@ -212,8 +217,23 @@ export async function LocationEvent (event) {
         }
     } else if (event.details.eventType == "snap") {
         console.log("tryna snap to "+ event.details.filename);
-    } else if (event.details.eventType == "goto") {
-        console.log("tryna goto "+ event.details.filename);
+    } else if (event.details.eventType == "GoToNext") {
+        console.log("tryna goto "+ event.details);
+        if (pointsOfInterest.length) {
+            poiIndex++;
+            if (poiIndex < pointsOfInterest.length) {
+                console.log("tryna GoToNext location " + poiIndex + " of " + pointsOfInterest.length + " = " + JSON.stringify(pointsOfInterest[poiIndex]));
+                player.position.set(pointsOfInterest[poiIndex].x, pointsOfInterest[poiIndex].y, pointsOfInterest[poiIndex].z);
+                // footerTextEl.innerHTML = pointsOfInterest[poiIndex].name;
+                
+            } else {
+                poiIndex = 0;
+                console.log("tryna GoToNext location " + poiIndex + " of " + pointsOfInterest.length + " = " + JSON.stringify(pointsOfInterest[poiIndex]));
+                player.position.set(pointsOfInterest[poiIndex].x, pointsOfInterest[poiIndex].y, pointsOfInterest[poiIndex].z);
+                // footerTextEl.innerHTML = pointsOfInterest[poiIndex].name;
+            }
+            
+        }
     }
 }
 
@@ -620,11 +640,11 @@ export async function LoadLocationObjex() { // wait to load these, might need na
 
 
 
-                                            const randomPoint = randomNavmeshPoint();
+                    const randomPoint = randomNavmeshPoint();
                         // if (randomPoint) {
-                            const randomX = randomPoint.x;
-                            const randomY = randomPoint.y;
-                            const randomZ = randomPoint.z;
+                    const randomX = randomPoint.x;
+                    const randomY = randomPoint.y;
+                    const randomZ = randomPoint.z;
                     clonedModel.position.set(randomX, randomY, randomZ);
 
                     
@@ -1232,7 +1252,7 @@ async function CreateDefaultLocationMarker(locationData) { //use default model o
         let prevbuttonEl = document.getElementById('previous_Button');
         nextbuttonEl.style.visibility = "visible";
         prevbuttonEl.style.visibility = "visible";
-            
+         pointsOfInterest.push(locationData);
         if (locationData.modelID &&locationData.modelID.includes("primitive")) {
             model = await LoadLocationModel(null, locationData, true);
         } else {
@@ -1241,6 +1261,7 @@ async function CreateDefaultLocationMarker(locationData) { //use default model o
         }
         if (model) {
             scene.add(model.model);
+           
             //  model.model.material.transparent = false;
             // model.material.color = "orange";
             console.log("adding poi! " + model);
@@ -1248,6 +1269,8 @@ async function CreateDefaultLocationMarker(locationData) { //use default model o
         break;
         
         case "placeholder":
+
+        pointsOfInterest.push(locationData);
 
         if (locationData.modelID &&locationData.modelID.includes("primitive")) {
             model = await LoadLocationModel(null, locationData, true);

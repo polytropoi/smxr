@@ -75,7 +75,7 @@
 		 
 	
 	import { InitSuperSonic, SynthHit, synthKeys, SynthKeys, superSonicLoaded, synthTransports } from './wgpu_synths.js';
-import { GoToNext, GoToPrevious } from '../../connect/connect.js';
+	import { GoToNext, GoToPrevious } from '../../connect/connect.js';
 
 	// import QuadMesh from 'three/addons/objects/QuadMesh.js';
 

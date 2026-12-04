@@ -2,7 +2,7 @@ import { SaveLocalData, DeleteLocalSceneData, SetHasLocalData, InitIDB, UpdateLo
 import { SetSelectedLocationTimestamp, ShowHideDialogPanel, sceneObjects, SceneManglerModal } from "./dialogs.js";
 import { SetTimedEventsListenerMode, timeKeysData, SetTimeKeysData, SetPrimaryAudioEventsData, SetVideoEventsData, 
    selectedPosition, MapUpdate, SequenceEvent, CreateAvatarEvent, DeleteAvatarEvent, MoveAvatarEvent, 
-   UpdateRoomUsers, timed_event} from "../connect/events.js";
+   UpdateRoomUsers, timed_event, location_event} from "../connect/events.js";
 
 import { settings, profile, mods } from "../connect/settings.js";
 
@@ -1402,11 +1402,13 @@ export function GoToNext() {
 
       console.log("tryna GoToNext");
 
-         // const eventDetails = {};
-         // eventDetails.keytype = "Next";
+         const eventDetails = {};
+         eventDetails.eventType = "GoToNext";
          // eventDetails.keyduration = 3;
          // timed_event.details = eventDetails;
 
+         location_event.details = eventDetails;
+         eventEl.dispatchEvent(location_event);
          // // timed_event.details.keydata = keydata;
          // // timed_event.details.keytags = keytags;
 

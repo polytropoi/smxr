@@ -2657,7 +2657,7 @@ wgpu_router.get('/:_id', function (req, res) {
                             "<div id=\x22hic_content\x22 class=\x22hic_content_trans\x22></div>" +
                             "<div id=\x22eventEl\x22></div>" +
 
-                            // "<div class=\x22footer-text\x22 id=\x22footerText\x22></div>"+
+                            "<div class=\x22footer-text\x22 id=\x22footerText\x22></div>"+
                             "<div class=\x22footer\x22><div class=\x22previous-button-2\x22 id=\x22previous_Button\x22 style=\x22visibility: hidden\x22 ><i class=\x22fas fa-arrow-circle-left fa-2x\x22></i></div>"+
                             "<div class=\x22next-button-2\x22 id=\x22next_Button\x22 style=\x22visibility: hidden\x22 ><i class=\x22fas fa-arrow-circle-right fa-2x\x22></i></div></div>"+
                             // "<div class=\x22footer-container\x22 id=\x22footerslide\x22>"+

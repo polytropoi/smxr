@@ -1801,7 +1801,7 @@ export function onMouseDown(event) { // on threejs object
                 } else if (lastRaycastHitObject.userData.locationData.markerType == "gate") {
                
                     console.log("clicked on gate !");
-                    if (lastRaycastHit.distance < 40) {
+                    if (lastRaycastHit.distance < 20) {
                         let style = "";
                             if (uiMode == "hic") {
                                 style = "class=\x22hic_content_2\x22";
