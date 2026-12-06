@@ -15,7 +15,7 @@ import { AvatarEvent } from './wgpu_avatars.js';
 
 import { ShowHTMLPopup, HideHTMLPopup, popup } from './wgpu_ui.js';
 
-import { AddDynamicBody, RemoveRigidbody, SetEquippedRigidbody } from './wgpu_physics.js';
+// import { AddDynamicBody, RemoveRigidbody, SetEquippedRigidbody } from './wgpu_physics.js';
 
 import { scene, sceneIsReady } from './wgpu_main.mjs';
 // import { room } from './three_main.mjs';

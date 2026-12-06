@@ -1064,15 +1064,15 @@ class AmbientAudioControl {
         this.count = 0;
         this.rotateLeft = true;
         
-        this.interval = setInterval(() => {
-            if (Howler) {
-            this.modPosition(performance.now());
-            this.count++;
-            if (this.count % 100 === 0) {
-                this.rotateLeft = !this.rotateLeft;
+            this.interval = setInterval(() => { //hrm... 
+                if (this.ambientAudioHowl) {
+                this.modPosition(performance.now());
+                this.count++;
+                if (this.count % 100 === 0) {
+                    this.rotateLeft = !this.rotateLeft;
+                }
             }
-        }
-        }, 100);
+            }, 100);
         this.modVolume();
     }
     modVolume() {
@@ -1092,37 +1092,40 @@ class AmbientAudioControl {
     }
     modPosition(time) {
         
-        if (camera && Howler) {
+        if (camera && this.ambientAudioHowl) {
         //  return;
         // }
         camera.getWorldPosition(this.cameraPosition);
         camera.getWorldDirection(this.cameraRotation);
         // if (this.cameraPosition.x) {
-        Howler.pos(this.cameraPosition.x/100, this.cameraPosition.y/100, this.cameraPosition.z/100); //listener position
-        Howler.orientation(this.cameraRotation.x, 0, this.cameraRotation.z, 0, 1, 0);
-        this.soundPositionChild.position.z = 1 + (.01 * Math.sin(time));//10 * Math.random(); //lerp me
-        if (this.rotateLeft) {
-            this.soundPositionParent.rotation.y += .1;
-        } else {
-            this.soundPositionParent.rotation.y -= .1;
-        }
-        
-        this.soundPositionChild.getWorldPosition(this.soundPosition);
+        if (this.cameraPosition && Number.isFinite(this.cameraPosition.x)) {
+                
+            this.ambientAudioHowl.pos(this.cameraPosition.x/100, this.cameraPosition.y/100, this.cameraPosition.z/100); //listener position
+            this.ambientAudioHowl.orientation(this.cameraRotation.x, 0, this.cameraRotation.z, 0, 1, 0);
+            this.soundPositionChild.position.z = 1 + (.01 * Math.sin(time));//10 * Math.random(); //lerp me
+            if (this.rotateLeft) {
+                this.soundPositionParent.rotation.y += .1;
+            } else {
+                this.soundPositionParent.rotation.y -= .1;
+            }
+            
+            this.soundPositionChild.getWorldPosition(this.soundPosition);
 
-        // this.volMod = this.volMod + (.1 * Math.sin(time));
-        this.distance = this.cameraPosition.distanceTo(this.soundPosition);
-        // console.log(JSON.stringify(this.soundPosition) + " distance: " + this.distance);
-        if (this.distance) {
-           const rate = clampNumber(1 - (this.distance/2), .25, 1.25);
-           this.ambientAudioHowl.rate(rate + .1);
-           const vol = clampNumber(1 - (this.distance/2), .25, .75);
-           this.ambientAudioHowl.volume(vol * this.volMod);
-        //    console.log("rate " + rate + " vol " + (vol * this.volMod));
+            // this.volMod = this.volMod + (.1 * Math.sin(time));
+            this.distance = this.cameraPosition.distanceTo(this.soundPosition);
+            // console.log(JSON.stringify(this.soundPosition) + " distance: " + this.distance);
+            if (this.distance) {
+            const rate = clampNumber(1 - (this.distance/2), .25, 1.25);
+            this.ambientAudioHowl.rate(rate + .1);
+            const vol = clampNumber(1 - (this.distance/2), .25, .75);
+            this.ambientAudioHowl.volume(vol * this.volMod);
+            //    console.log("rate " + rate + " vol " + (vol * this.volMod));
+            }
+            this.ambientAudioHowl.pos(this.soundPosition.x/100, this.soundPosition.y/100, this.soundPosition.z/100);
+            
+
+            }
         }
-        this.ambientAudioHowl.pos(this.soundPosition.x/100, this.soundPosition.y/100, this.soundPosition.z/100);
-        // this.ambientAudioHowl.volume(1);
-    // }
-    }
     }
 }
 

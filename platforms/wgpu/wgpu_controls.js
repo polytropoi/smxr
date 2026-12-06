@@ -1454,7 +1454,14 @@ export function onHicClick (event) {
 export function onMouseDown(event) { // on threejs object
     // playerReadyToNav = true;
     console.log("mousedown event " + event.target.id + " " + lastHitObjectName);
-    event.stopPropagation();// duh!
+
+    if (showDialogPanel) {
+        console.log("showDialogPanel, returning");
+        return;
+    } else {
+        event.stopPropagation();// duh!
+    }
+   
 
     if (transformControl && transformControl.object) {
         return;
@@ -1530,10 +1537,7 @@ export function onMouseDown(event) { // on threejs object
 
     let textData;
     let htmlString;
-    if (showDialogPanel) {
-        console.log("showDialogPanel, returning");
-        // return;
-    }
+
      if (event.clientY < 100) {
         console.log("too low, less than 100, returning");
         return;

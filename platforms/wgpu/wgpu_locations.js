@@ -801,7 +801,7 @@ export async function LoadAndDropSingleObject (oData, locationData) { //eg drop
         const animations = modelData.animations;
         // model.scale.set(objectData.locationData.xscale,objectData.locationData.yscale,objectData.locationData.zscale);
         // model.position.set(objectData.locationData.x,objectData.locationData.y,objectData.locationData.z);
-        scene.add(model);
+        
         model.visible = true;
         activeObjex.push(model);
         model.traverse(function (child) { 
@@ -817,6 +817,7 @@ export async function LoadAndDropSingleObject (oData, locationData) { //eg drop
         model.position.set(locationData.x, locationData.y, locationData.z);
         const sceneObject = new SceneObject(model, matchedObject, locationData, false, null, false);
         sceneObjects[sceneObjectID] = sceneObject;
+        scene.add(model);
     }
     } catch (e) {
         console.log("error tryna LoadAndDropSingleObject " + e);    

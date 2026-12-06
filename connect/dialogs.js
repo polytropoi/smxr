@@ -47,6 +47,8 @@ let sceneEnvironmentPreset;
 const popup = document.getElementById("popup");
 const startPop = document.getElementById("startPop");
 
+let listenersInitialized = true;
+
 window.PlayPauseMedia = PlayPauseMedia;
 window.PlayerToLocation = PlayerToLocation;
 
@@ -171,6 +173,12 @@ window.addEventListener( 'keydown',  ( event ) => {
     selectedLocationTimestamp = timestamp;
   }
 
+
+  export function InitListeners () { //jquery listeners
+
+    if (listenersInitialized) {
+      return;
+    }
 
     $('#modalContent').on('click', '#saveTimeKeysLocalButton', function(e) {
       console.log("tryna save timekey to local!");
@@ -349,9 +357,9 @@ window.addEventListener( 'keydown',  ( event ) => {
     ShowHideDialogPanel();
   });
 
-  $('#modalContent').on('click', '#sendInvitationButton', function(e) {
-      SendInvitation();
-  });
+  // $('#modalContent').on('click', '#sendInvitationButton', function(e) {
+  //     SendInvitation();
+  // });
   $('#modalContent').on('click', '#sendInvitationButton', function(e) {
     SendInvitation();
   });
@@ -592,9 +600,7 @@ window.addEventListener( 'keydown',  ( event ) => {
        // envEl.components.enviro_mods.loadPreset("moon");
     }
   });
-  function TrimString(string) {
-    return string.trim();
-  }
+  
   $('#modalContent').on('change', '#sceneTagsField', function(e) { //nothing...?
     console.log("tryna change sceneTags to  " + e);
     let tags = e.target.value.split(",");
@@ -876,6 +882,12 @@ window.addEventListener( 'keydown',  ( event ) => {
     }
     SceneManglerModal('Events');
   });
+
+}
+
+function TrimString(string) {
+  return string.trim();
+}
 
 
 var HideMobileKeyboard = function() {
@@ -1835,7 +1847,9 @@ export function PlayPauseMedia () {
           PauseIntervals(true);
           return false;
         }
-      } 
+      } else {
+        console.log("window.youtubePlayer not found or not ready!")
+      }
     }
   }
 
@@ -2365,10 +2379,14 @@ function GreetingModal() {
   $(content).html("<span id='modalCloser' class='close-modal'>&times;</span><div><h3>" +userName + "!</h3><hr><p>" + greeting + "</p></div>");
 
 }
-
+// function TrimString(string) {
+//     return string.trim();
+//   }
 export function SceneManglerModal(mode, autoHide) {
 
     // ClearInputs();
+    InitListeners();
+
     if (popup) {
       popup.style.display = "none";
     }

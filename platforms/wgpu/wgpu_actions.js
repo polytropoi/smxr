@@ -262,8 +262,9 @@ export class SceneObject { //things with Actions and fancy params, e.g. characte
         console.log("setting equippedRigidbody position " + JSON.stringify(worldPosition));
         const colliderScale = this.objectData.colliderScale ? this.objectData.colliderScale : 1;
         const yPosFudge = this.objectData.yPosFudge ? this.objectData.yPosFudge : 0; //offset the collider on y axis
-        equippedRigidbody = await AddDynamicBody(this.object, worldPosition, colliderScale, yPosFudge, true, this.objectParent);        
-        // playerRigidbody.disable();
+        equippedRigidbody = await AddDynamicBody(this.object, worldPosition, colliderScale, yPosFudge, true, this.objectParent);        !!!!!!!!!
+        equippedRigidbody.rigidbody.setEnabled(false);
+        // equippedRigidbody.disable();
         // SetEquippedRigidbody(rbody);
     }
     dequip () {

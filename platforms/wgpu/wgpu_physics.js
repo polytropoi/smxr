@@ -56,6 +56,7 @@ export async function InitRapier (gravity) {
     //   gravity = { x: 0.0, y: 0, z: 0.0 };
     // }
 		world = await new RAPIER.World(gravity);
+    worldIsReady = true;
     // const framerate = 1/30;
     // world.timestep = framerate;
 
@@ -67,11 +68,12 @@ export async function InitRapier (gravity) {
 
     // worldIsReady = true;
 
-    eventQueue = new RAPIER.EventQueue(true); // `true` for generating contact force events
+    eventQueue = new RAPIER.EventQueue(false); // `true` for generating contact force events
 
     if (showDebug) {
-      rapierDebugRenderer = new RapierDebugRenderer(scene, world);
+      // rapierDebugRenderer = new RapierDebugRenderer(scene, world);
     }
+    physicsIsReady = true;
 }
 
 
@@ -868,6 +870,7 @@ export async function AddDynamicBody(mesh, meshposition, scale, yFudge, isEquipp
         // if (mesh.)
         scene.add(mesh);
         rigidbody.setEnabled(true);
+        const dir = new THREE.Vector3();
         // rigidbody.setTranslation(worldPos.x, worldPos.y, worldPos.z);
       //   rigidbody.resetForces(true);
       //   let { x, y, z } = rigidbody.translation(true);
@@ -881,15 +884,15 @@ export async function AddDynamicBody(mesh, meshposition, scale, yFudge, isEquipp
       //   let rote = new THREE.Quaternion(q.x, q.y, q.z, q.w);
       //   mesh.rotation.setFromQuaternion(rote);
 
-        camera.getWorldDirection(direction);
+        camera.getWorldDirection(dir);
         
         // rigidbody.addForce(dir.multiplyScalar(100), false);
         
-        console.log("rigidbody isEnabled " + rigidbody.isEnabled() + " adding force " + force + " direction " + JSON.stringify(direction));
+        console.log("rigidbody isEnabled " + rigidbody.isEnabled() + " adding force " + force + " direction " + JSON.stringify(dir));
         // rigidbody.applyImpulse({x:0.0, y: 10000000.0, z: 0.0}, true);
       // rigidbody.setLinvel({ x: 0.0, y: 0.0, z: 10.0 }, true);
-        rigidbody.setLinvel({ x: direction.x * 10 * force, y: direction.y * 10 * force, z: direction.z * 10 * force }, true);
-        rigidbody.setAngvel({ x: 0.0, y: 10.0, z: 0.0 }, true);
+        rigidbody.setLinvel({ x: dir.x * 10 * force, y: dir.y * 10 * force, z: dir.z * 10 * force }, false);
+        rigidbody.setAngvel({ x: 0.0, y: 10.0, z: 0.0 }, false);
       }
 
       // if (isEquipped) {

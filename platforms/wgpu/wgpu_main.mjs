@@ -130,6 +130,7 @@
 
 	export let loadingHeader = "";
 	export let sceneIsReady = false;
+	export let detectPhysicsCollisions = false;
 	
 	export let splatObjex = []; //InitSplats;
 
@@ -815,9 +816,7 @@
 
 			// TWEEN.update();
 
-			if (rapierDebugRenderer && showDebug) {
-				rapierDebugRenderer.update();
-			}		
+		
 			if (world && physicsIsReady && worldIsReady && eventQueue) {
 
 				world.step(eventQueue); 
@@ -872,77 +871,83 @@
 					equippedRigidbody.update();
 				}
 
-				if (movingMeshes.length) {
-					movingMeshes.forEach(m => 
-						m.update(time)
-					)
-				}
 
-				world.step(eventQueue); 
+				if (rapierDebugRenderer && showDebug) {
+					rapierDebugRenderer.update();
+				}
 				
 				// Handle collision events
 				// eventQueue.drainIntersectionEvents((handle1, handle2, intersecting) => {
 				// 	console.log(`Sensor ${handle1} intersection with ${handle2}: ${intersecting}`);
 				// });
-				eventQueue.drainCollisionEvents((handle1, handle2, started) => { //for triggers and static hits
-					// handle1 and handle2 are the collider handles involved
-					// 'started' is true if they just intersected, false if they stopped intersecting
-					
-					if (started) {
-						// console.log(`Collider ${handle1} entered Sensor/Collider ${handle2}`);
 
-							// let collider1 = world.getCollider(handle1);
-							// let collider2 = world.getCollider(handle2);
-							console.log(colliders[handle1] +" hit "+ colliders[handle2]);
-							if (colliders[handle1].includes("player") || colliders[handle2].includes("player")) {
-								TriggerHit(colliders[handle1], colliders[handle2]);
-							}
-					} else {
-						// console.log(`Collider ${handle1} left Sensor/Collider ${handle2}`);
-						console.log(colliders[handle1] +" unhit "+ colliders[handle2]);
-					}
-				});
-
-  				eventQueue.drainContactForceEvents((event) => { //for dynamic hits
-					if (scene) {
-					// if (event.started) {
-						let handle1 = event.collider1(); // Handle of the first collider involved in the event.
-						let handle2 = event.collider2(); // Handle of the second collider involved in the event.
-
-						let totalForce = event.totalForceMagnitude();
-
-						let collider1 = world.getCollider(handle1);
-						let collider2 = world.getCollider(handle2);
+				if (detectPhysicsCollisions)  {
+					eventQueue.drainCollisionEvents((handle1, handle2, started) => { //for triggers and static hits
+						// handle1 and handle2 are the collider handles involved
+						// 'started' is true if they just intersected, false if they stopped intersecting
 						
-						// Retrieve parent rigid bodies if needed
-						let body1 = collider1.parent();
-						let body2 = collider2.parent();
+						if (started) {
+							// console.log(`Collider ${handle1} entered Sensor/Collider ${handle2}`);
 
-						// 2. Create an empty vector to hold the result
-						const midpoint = new THREE.Vector3();
-						// const playerWorldPosition = new Vector
-						
-						// 3. Add them together and divide by 2
-						midpoint.addVectors(body1.translation(), body2.translation()).divideScalar(2);
-						const distance = player.position.distanceTo(midpoint);
-						// console.log(midpoint);
-						// console.log("collision " + handle1 + " " + handle2 + " " + JSON.stringify(body1.translation()) + " " + JSON.stringify(body2.translation()));
-						// if (totalForce > 100)  {
-			
-						// if (superSonicLoaded) {
-						if (colliders[handle1].includes("atom") && colliders[handle2].includes("atom")) {
-							console.log("atom hit");
+								// let collider1 = world.getCollider(handle1);
+								// let collider2 = world.getCollider(handle2);
+								console.log(colliders[handle1] +" hit "+ colliders[handle2]);
+								if (colliders[handle1].includes("player") || colliders[handle2].includes("player")) {
+									TriggerHit(colliders[handle1], colliders[handle2]);
+								}
 						} else {
-							// if (settings.sceneTags && settings.sceneTags)
-							if (useSynth) {
-								console.log("collision " + colliders[handle1] + " " + colliders[handle2] + " " + JSON.stringify(midpoint) + " force " + totalForce + " distance " + distance);
-								SynthHit(midpoint, totalForce, distance);
+							// console.log(`Collider ${handle1} left Sensor/Collider ${handle2}`);
+							console.log(colliders[handle1] +" unhit "+ colliders[handle2]);
+						}
+					});
+
+					eventQueue.drainContactForceEvents((event) => { //for dynamic hits
+						if (scene) {
+						// if (event.started) {
+							let handle1 = event.collider1(); // Handle of the first collider involved in the event.
+							let handle2 = event.collider2(); // Handle of the second collider involved in the event.
+
+							let totalForce = event.totalForceMagnitude();
+
+							let collider1 = world.getCollider(handle1);
+							let collider2 = world.getCollider(handle2);
+							
+							// Retrieve parent rigid bodies if needed
+							let body1 = collider1.parent();
+							let body2 = collider2.parent();
+
+							// 2. Create an empty vector to hold the result
+							const midpoint = new THREE.Vector3();
+							// const playerWorldPosition = new Vector
+							
+							// 3. Add them together and divide by 2
+							midpoint.addVectors(body1.translation(), body2.translation()).divideScalar(2);
+							const distance = player.position.distanceTo(midpoint);
+							// console.log(midpoint);
+							// console.log("collision " + handle1 + " " + handle2 + " " + JSON.stringify(body1.translation()) + " " + JSON.stringify(body2.translation()));
+							// if (totalForce > 100)  {
+				
+							// if (superSonicLoaded) {
+							if (colliders[handle1].includes("atom") && colliders[handle2].includes("atom")) {
+								console.log("atom hit");
+							} else {
+								// if (settings.sceneTags && settings.sceneTags)
+								if (useSynth) {
+									console.log("collision " + colliders[handle1] + " " + colliders[handle2] + " " + JSON.stringify(midpoint) + " force " + totalForce + " distance " + distance);
+									SynthHit(midpoint, totalForce, distance);
+								}
 							}
 						}
-					}
-				});
+					});
+				}
 			}
 
+
+			if (movingMeshes.length) {
+				movingMeshes.forEach(m => 
+					m.update(time)
+				)
+			}
 			if (lightMods.length) {
 				// console.log("lightmods length " + lightMods.length);
 				modLights(time);
@@ -1007,7 +1012,8 @@
 				videomesh.scale.x = video.videoWidth * 0.012;
   				videomesh.scale.y = video.videoHeight * 0.012;
 			}
-			
+		
+
 			// if (ambientAudioController) {
 			// 	ambientAudioController.modPosition(time);
 			// }
