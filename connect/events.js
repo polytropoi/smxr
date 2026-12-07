@@ -1,6 +1,6 @@
 
 import { sceneLocations, GoToNext, GoToPrevious, videoEl, localData } from "../../connect/connect.js";
-import { primaryAudioEl, youtubeIsPlaying, primaryAudioHowl, MediaTimeUpdate, currentMediaName, fancyTimeFormat, updatePrimaryTransportSlider} from "../../connect/media.js";
+import { primaryAudioEl, youtubeIsPlaying, youtubeReady, primaryAudioHowl, MediaTimeUpdate, currentMediaName, fancyTimeFormat, updatePrimaryTransportSlider} from "../../connect/media.js";
 // import { StartPopup } from "../platforms/wgpu/wgpu_ui.js";
 import { LoadPrimaryAudioHowl } from "./media.js";
 import { settings, sceneType } from "./settings.js";
@@ -278,7 +278,7 @@ function TimedEventListener () {
             if (timeKeysIndex < tkStarttimes.length) { //TODO 
                   timekey = parseFloat(tkStarttimes[timeKeysIndex]);
             }
-            if (window.youtubePlayer != null && youtubeIsPlaying && timekey > 0) {
+            if (youtubeReady && youtubePlayer && window.youtubePlayer != null && youtubeIsPlaying && timekey > 0) {
                if (window.youtubePlayer.getCurrentTime() <= .1) {
                   timeKeysIndex = 0; 
                   console.log("resetting timekeysindex!");
@@ -294,8 +294,9 @@ function TimedEventListener () {
                      PlayTimedEvent(timeKeysData.timekeys[timeKeysIndex]);
                      timeKeysIndex++;
                   } else {
-                     console.log("end");
+                     console.log("end timedEvents for youtube");
                      clearInterval(listenerInterval);
+                     // ClearIntervals();
                   }
                }
             } else {
@@ -357,7 +358,7 @@ function LoopTimedEvent(keyType, duration, keydata, keytags) {
          details.keydata = keydata;
          details.keytags = keytags;
          timed_event.details = details;
-         
+
          eventEl.dispatchEvent(timed_event);
 
          if (keyType == "Next") {

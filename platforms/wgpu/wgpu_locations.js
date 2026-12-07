@@ -219,7 +219,7 @@ export async function LocationEvent (event) {
         console.log("tryna snap to "+ event.details.filename);
     } else if (event.details.eventType == "GoToNext") {
         console.log("tryna goto "+ event.details);
-        if (pointsOfInterest.length) {
+        if (pointsOfInterest.length && player) {
             poiIndex++;
             if (poiIndex < pointsOfInterest.length) {
                 console.log("tryna GoToNext location " + poiIndex + " of " + pointsOfInterest.length + " = " + JSON.stringify(pointsOfInterest[poiIndex]));
@@ -1082,8 +1082,10 @@ async function LoadLocationModel (url, locationData, isActive) {
                         // child.material.roughness = 1;
                         getWebcamVideo(child);
                     } else {
-                        
-                        child.material = PsychNoiseMaterial();
+                        if (locationData.locationTags && locationData.locationTags.includes("noise")) {
+                            child.material = PsychNoiseMaterial();
+                        }
+                        // child.material = PsychNoiseMaterial();
                         
                     }
                     

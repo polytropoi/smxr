@@ -52,7 +52,7 @@
 
 	import Stats from './ui/stats.js';
 	
-	import { SetControls, onKeyDown, onKeyUp, onMouseDown, onMouseMove, onMouseUp, onMouseWheel, player, camera, isReady, UpdateControls, cameraWorldPosition, cameraAtZero } from './wgpu_controls.js';
+	import { SetControls, onKeyDown, onKeyUp, onMouseDown, onMouseMove, onMouseUp, onMouseWheel, player, camera, controlsReady, UpdateControls, cameraWorldPosition, cameraAtZero } from './wgpu_controls.js';
 	
 	import { InitAudioGroups, InitPictureGroups, ambientAudioController, InitSceneText, mediaPlayersToUpdate, InitVideoGroups, InitSceneMedia, useSynth } from './wgpu_media.js';
 	
@@ -142,7 +142,7 @@
 
 	export function StartButton() {
 		console.log("start button function called!");
-		sceneIsReady = true;
+		// sceneIsReady = true;
 		console.log("sceneIsReady "+ sceneIsReady);
 		PlayPauseMedia();
 		popup.style.display = "none";
@@ -239,7 +239,7 @@
 		await InitLocations(); //calls initSystems...
 
 
-		sceneIsReady = true;
+
 		if (equipOnLoadEvent) {
 			
 		EquipInventoryCheck(equipOnLoadEvent);
@@ -711,6 +711,7 @@
 			}
 		}
 		InitSuperSonic();
+		sceneIsReady = true;
 	} //end init systems
 
 	function resizeVideoMesh() {
@@ -781,7 +782,7 @@
 	function animate() {
 		const time = performance.now();
 		// scene.updateMatrixWorld(true);
-	if (timer && isReady) {
+	if (timer && controlsReady && sceneIsReady) {
 				
 			timer.update(time);
 			UpdateControls();
@@ -817,9 +818,13 @@
 			// TWEEN.update();
 
 		
-			if (world && physicsIsReady && worldIsReady && eventQueue) {
+			if (world && physicsIsReady && worldIsReady) {
 
-				world.step(eventQueue); 
+				if (detectPhysicsCollisions && eventQueue)  {
+					world.step(eventQueue); 
+				} else {
+					world.step();
+				}
 				
 				atomicBodies.forEach(a => 
 					a.update());

@@ -1414,16 +1414,18 @@ export function Animations (type, source, target, startpos, endpos) {
         if (!target) {
             target = new THREE.Vector3(0, 3, -10);
         }
+        if (player) {
             gsap.to(player.position, {
-            x: 5,
-            y: 10,
-            z: 15,
-            duration: 5,
-            ease: "sine.inOut",
-            onUpdate: () => {
-                camera.lookAt(target);
-            },
-        });
+                x: 5,
+                y: 10,
+                z: 15,
+                duration: 5,
+                ease: "sine.inOut",
+                onUpdate: () => {
+                    camera.lookAt(target);
+                },
+            });
+        }
         break;
     }
 }

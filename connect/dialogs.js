@@ -2,7 +2,8 @@ import { fancyTimeFormat, fancyTimeString, youtubeIsPlaying, TransportPlayButton
           InitAmbientSlider, InitPrimarySlider, InitTriggerSlider, NextButton, PreviousButton, FastForwardButton, 
           RewindButton, primaryAudioHowl, PrimaryAudioPlayPauseToggle, GetCurrentPrimaryAudioTime, 
           LoadPrimaryAudioHowl, playVideo, pauseVideo,
-          youtubeData, youtubeReady} from "./media.js";
+          youtubeData, youtubeReady,
+          youtubePlayer} from "./media.js";
 import { dequip_event, equip_inventory_object_event, drop_inventory_object_event, timedEventsListenerMode, timeKeysData, tkStarttimes, 
         PauseIntervals, SetTimedEventsListenerMode, SetTimeKeysData, SetPrimaryAudioEventsData, InitAudioViz, SendLocationEvent } from "./events.js";
 import { settings, profile } from "./settings.js";
@@ -52,6 +53,7 @@ let listenersInitialized = true;
 window.PlayPauseMedia = PlayPauseMedia;
 window.PlayerToLocation = PlayerToLocation;
 
+InitListeners();
 
 window.addEventListener( 'keydown',  ( event ) => {
   // console.log("keydown code " + event.keyCode);
@@ -176,9 +178,9 @@ window.addEventListener( 'keydown',  ( event ) => {
 
   export function InitListeners () { //jquery listeners
 
-    if (listenersInitialized) {
-      return;
-    }
+    // if (listenersInitialized) {
+    //   return;
+    // }
 
     $('#modalContent').on('click', '#saveTimeKeysLocalButton', function(e) {
       console.log("tryna save timekey to local!");
@@ -354,6 +356,7 @@ window.addEventListener( 'keydown',  ( event ) => {
 
   $('#modalContent').on('click', '#modalCloser', function(e) {
     console.log("tryna showHideDialogPanel");
+    showDialogPanel = true; //gets flipped in method below
     ShowHideDialogPanel();
   });
 
@@ -1835,7 +1838,8 @@ export function PlayPauseMedia () {
 
     } else if (timedEventsListenerMode.toLowerCase() == "youtube") {
       
-      if (window.youtubePlayer && youtubeReady && youtubeData) {
+      console.log("tryna play/pause a youtube!");
+      if (window.youtubePlayer && youtubeReady) {
         if (!youtubeIsPlaying) {
           console.log("tryna play youtube");
           PauseIntervals(false);
@@ -1848,11 +1852,17 @@ export function PlayPauseMedia () {
           return false;
         }
       } else {
-        console.log("window.youtubePlayer not found or not ready!")
+        if (youtubePlayer) {
+          window.youtubePlayer = youtubePlayer;
+          console.log("tryna play a new youtubePlayer");
+          PauseIntervals(false);
+          window.youtubePlayer.playVideo();
+        } else {
+          console.log("window.youtubePlayer not found or not ready!");
+        }
       }
     }
   }
-
 }
 
 function ReturnTimeKeys() { 
@@ -2880,7 +2890,9 @@ export function ShowHideDialogPanel (htmlString) {
       theRenderCanvas = document.getElementById('renderCanvas');  //with render-canvas aframe component attached, see above
     // }
     showDialogPanel = !showDialogPanel;
-
+    
+    console.log("tryna ShowHideDialogPanel " + window.sceneType + " show " + showDialogPanel);
+    
     if (showDialogPanel) { 
       // console.log("showDialogPanel is true!");
       if (!dialogInitialized) {

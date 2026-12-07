@@ -2502,7 +2502,11 @@ function MoveElement(id,posRotObj) { //jesjus wweeeeped//nopr
 export function UpdatePlayerPosRot (position, rotation) { //called from navigation when player moves
    playerPosition = position;
    playerRotation = rotation;
-   EmitSelfPosition();
+   
+   if (playerPosition.x != null) {
+      EmitSelfPosition();
+   }
+   
    
    if (profile) {
       UpdateLocalPlayerState(profile, room); 
@@ -2519,10 +2523,12 @@ function EmitSelfPosition() {
          emitInterval = setInterval(function(){
                if (count <= 6) { 
                   count++;
-                  if (socket) {
+                  if (socket && (playerPosition.x != null)) {     
                      console.log("tryna emit self pos " + JSON.stringify(playerPosition) + " rot " +JSON.stringify(playerRotation));
                      socket.emit("updateplayerposition", room, avatarName, playerPosition.x, playerPosition.y, playerPosition.z, playerRotation.x, playerRotation.y, playerRotation.z, mySocketID, "aframe"); 
                      
+                  } else {
+                     console.log("tryna EmitSelfPosition but position is null");
                   }
                  
                } else {

@@ -141,42 +141,31 @@ export async function createDefaultCollider(locData) {
         WaitAndInit();
 
 }
-export async function createStaticCollider (model) { // may not be added to the scene if hidden?
-    console.log("tryna set static collider for model " + model.name );
-   
-    try { 
-      
-      const geometry = model.geometry; //sent as child mesh
-      // const fixedGeometry = BufferGeometryUtils.mergeVertices(geometry);
 
+export async function createStaticCollider (model) { // may not be added to the scene if hidden?
+
+   console.log("tryna set static collider for model " + model.name);
+    try { 
+
+      let geometry, colliderDesc;
+
+      geometry = model.geometry;
+           
       const vertices = geometry.attributes.position.array;
-      // for (let i = 0; i < vertices.length; i++) {
-      //   vertices[i] *= fixedGeometry.scale.x; // Example for uniform scale
-      // }
+     
       const indices = geometry.index.array;
 
-      // 3. Create ColliderDesc (Example: Trimesh for complex shape)
-      let colliderDesc = RAPIER.ColliderDesc.trimesh(vertices, indices);
+      colliderDesc = RAPIER.ColliderDesc.trimesh(vertices, indices);
       
-      // let colliderDesc = RAPIER.ColliderDesc.convexHull(vertices);
-          
-      // colliderDesc.contactSkin(0.5); // ???
       const pos = new THREE.Vector3();
       model.getWorldPosition(pos);
 
+      console.log("tryna set static collider for model " + model.name +' at position ' + JSON.stringify(pos));
       const worldQuaternion = new THREE.Quaternion();
-
-// 2. Extract the world rotation into your target
       model.getWorldQuaternion(worldQuaternion);
-      // let q = model.rotation();
-      // let rote = new THREE.Quaternion(q.x, q.y, q.z, q.w);
+      
+      const rbDesc = RAPIER.RigidBodyDesc.fixed().setTranslation(pos.x, pos.y, pos.z).setRotation(worldQuaternion);
 
-      // mesh.rotation.setFromQuaternion(rote);
-      // const rbDesc = RAPIER.RigidBodyDesc.fixed().setTranslation(parseFloat(position.x),parseFloat(position.y),parseFloat(position.z));
-                      const rbDesc = RAPIER.RigidBodyDesc.fixed().setTranslation(pos.x, pos.y, pos.z).setRotation(worldQuaternion);
-                      // rigidBody.setRotation({ w: 1.0, x: 0.0, y: 0.0, z: 0.0 }, true); 
-
-      // model.position.set(position);
       const staticBody = await world.createRigidBody(rbDesc);
       let collider = await world.createCollider(colliderDesc, staticBody);
       collider.setRestitution(.5);
@@ -190,6 +179,56 @@ export async function createStaticCollider (model) { // may not be added to the 
     }
     
 }
+
+// export async function createStaticCollider (model) { // may not be added to the scene if hidden?
+//     console.log("tryna set static collider for model " + model.name );
+   
+//     try { 
+      
+//       const geometry = model.geometry; //sent as child mesh
+//       // const fixedGeometry = BufferGeometryUtils.mergeVertices(geometry);
+
+//       const vertices = geometry.attributes.position.array;
+//       // for (let i = 0; i < vertices.length; i++) {
+//       //   vertices[i] *= fixedGeometry.scale.x; // Example for uniform scale
+//       // }
+//       const indices = geometry.index.array;
+
+//       // 3. Create ColliderDesc (Example: Trimesh for complex shape)
+//       let colliderDesc = RAPIER.ColliderDesc.trimesh(vertices, indices);
+      
+//       // let colliderDesc = RAPIER.ColliderDesc.convexHull(vertices);
+          
+//       // colliderDesc.contactSkin(0.5); // ???
+//       const pos = new THREE.Vector3();
+//       model.getWorldPosition(pos);
+
+//       const worldQuaternion = new THREE.Quaternion();
+
+// // 2. Extract the world rotation into your target
+//       model.getWorldQuaternion(worldQuaternion);
+//       // let q = model.rotation();
+//       // let rote = new THREE.Quaternion(q.x, q.y, q.z, q.w);
+
+//       // mesh.rotation.setFromQuaternion(rote);
+//       // const rbDesc = RAPIER.RigidBodyDesc.fixed().setTranslation(parseFloat(position.x),parseFloat(position.y),parseFloat(position.z));
+//                       const rbDesc = RAPIER.RigidBodyDesc.fixed().setTranslation(pos.x, pos.y, pos.z).setRotation(worldQuaternion);
+//                       // rigidBody.setRotation({ w: 1.0, x: 0.0, y: 0.0, z: 0.0 }, true); 
+
+//       // model.position.set(position);
+//       const staticBody = await world.createRigidBody(rbDesc);
+//       let collider = await world.createCollider(colliderDesc, staticBody);
+//       collider.setRestitution(.5);
+//       collider.setRestitutionCombineRule(RAPIER.CoefficientCombineRule.Min);
+
+//       staticBodies.push(staticBody);
+//     } catch (e) {
+//         console.error("staticCollider error "+ e);
+//     } finally {
+
+//     }
+    
+// }
 
 function WaitAndInit () {
           

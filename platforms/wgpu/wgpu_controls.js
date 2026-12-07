@@ -50,7 +50,7 @@ import { CreateNewLocation, keydown, SceneManglerModal } from '../../connect/dia
 
 export let camera, controls, player, transformControl, transformObject;
 export let allowMods = false;
-export let isReady = false;
+export let controlsReady = false;
 export let followDistance = 8;
 export let cameraAtZero = true;
 export let mouseDowntime = 0;
@@ -311,7 +311,7 @@ export function SetControls(cameraMode, cameraFOV) {
         // centercaster = new THREE.Raycaster();
         mousecaster = new THREE.Raycaster();
         
-        isReady = true;
+        controlsReady = true;
 
         const pointerGeo = new THREE.CapsuleGeometry(.05, .2, 8, 8);
         const pointerMat = new THREE.MeshBasicMaterial({ color: 'blue', transparent: true, opacity: .5 });
@@ -333,7 +333,7 @@ export function SetControls(cameraMode, cameraFOV) {
         camera.position.z = 5;
 
 
-        isReady = true;
+        controlsReady = true;
     } else if (cameraMode == "Fly") {
         // const blocker = document.getElementById( 'blocker' );
         // const instructions = document.getElementById( 'instructions' );
@@ -368,7 +368,7 @@ export function SetControls(cameraMode, cameraFOV) {
 
 
         centercaster = new THREE.Raycaster();
-        isReady = true;
+        controlsReady = true;
     } else if (cameraMode == "Map") {
         const blocker = document.getElementById('blocker');
         const instructions = document.getElementById('instructions');
@@ -385,7 +385,7 @@ export function SetControls(cameraMode, cameraFOV) {
         controls.rollSpeed = Math.PI / 24;
         controls.autoForward = false;
         console.log("tryna set map controls");
-        isReady = true;
+        controlsReady = true;
         const pointerGeo = new THREE.CapsuleGeometry(.2, 2, 4, 4);
         const pointerMat = new THREE.MeshBasicMaterial({ color: 'blue' });
         pointerGizmo = new THREE.Mesh(pointerGeo, pointerMat);
@@ -405,7 +405,7 @@ export function SetControls(cameraMode, cameraFOV) {
         // controls.autoRotateSpeed = 1;
         controls.target.set(0, .2, 0);
         controls.update();
-        isReady = true;
+        controlsReady = true;
 
 
         const blocker = document.getElementById('blocker');
@@ -487,7 +487,7 @@ export function SetControls(cameraMode, cameraFOV) {
         pointerGizmo.up.set(0, 1, 0);
         scene.add(pointerGizmo);
 
-        isReady = true;
+        controlsReady = true;
     } else if (cameraMode == "First Person") { //default first person
         // camera = new THREE.PerspectiveCamera( 60, window.innerWidth / window.innerHeight, 0.1, 500 );
         camera = new THREE.PerspectiveCamera(cameraFOV, window.innerWidth / window.innerHeight, 0.1, 10000);
@@ -537,7 +537,7 @@ export function SetControls(cameraMode, cameraFOV) {
         scene.add(controlObject);
         
         // controls.update();
-        isReady = true;
+        controlsReady = true;
 
         const pointerGeo = new THREE.CapsuleGeometry(.2, 2, 4, 4);
         const pointerMat = new THREE.MeshBasicMaterial({ color: 'blue' });
@@ -1412,7 +1412,7 @@ export function playerRaycast() {
 }
 
 export function centerRaycast() {
-    if (scene && camera && centercaster && isReady) {
+    if (scene && camera && centercaster && controlsReady) {
 
         centercaster.setFromCamera(new THREE.Vector2(0, 0), camera);
         const raycastHits = centercaster.intersectObjects(activeObjex, true);
@@ -1454,9 +1454,10 @@ export function onHicClick (event) {
 export function onMouseDown(event) { // on threejs object
     // playerReadyToNav = true;
     console.log("mousedown event " + event.target.id + " " + lastHitObjectName);
-
+    // event.stopPropagation();// duh!
+    
     if (showDialogPanel) {
-        console.log("showDialogPanel, returning");
+        console.log("showDialogPanel is true, returning...");
         return;
     } else {
         event.stopPropagation();// duh!
@@ -1538,10 +1539,10 @@ export function onMouseDown(event) { // on threejs object
     let textData;
     let htmlString;
 
-     if (event.clientY < 100) {
-        console.log("too low, less than 100, returning");
-        return;
-    }
+    //  if (event.clientY < 100) {
+    //     console.log("too low, less than 100, returning");
+    //     return;
+    // }
 
     mouseDownStarttime = Date.now() / 1000;    
    
@@ -1938,7 +1939,7 @@ export function onMouseMove(event) {
 
     
     // console.log("mouse move " +scene + mouse + camera + mousecaster + isReady);
-    if (scene && mouse && camera && mousecaster && isReady) {
+    if (scene && mouse && camera && mousecaster && controlsReady) {
         mouseRaycast(event);
     }
     // if (mouseIsDown && cameraMode == "Mouse Look" && scene && mouse && camera && (!joystick || ((moveX == 0) && (moveZ == 0))) ) {

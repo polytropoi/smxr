@@ -59,7 +59,7 @@ let youtubeTitleEl = "";
 export let youtubeData; //transport time, etc
 let ytdeets = ""; //title, author, credits
 export let youtubeReady = false;
-let youtubePlayer;
+export let youtubePlayer; //actual yt player, assigned to window.youtubePlayer
 
 export function AudioIsPlaying(audioElement) { //traditional audio elements, not howls or tones
     return !audioElement.paused && !audioElement.ended && audioElement.currentTime > 0;
@@ -120,7 +120,7 @@ export function onYouTubeIframeAPIReady () { //must be global, called when youtu
   let youtubeEl = document.getElementById("youtubeElement");
   let yt_id = youtubeEl.getAttribute('data-yt_id');
   console.log("YOUTUBE API IS READY, tryna make a player with id " + yt_id ); 
-    window.youtubePlayer = new YT.Player('youtubeElement', {
+    youtubePlayer = new YT.Player('youtubeElement', {
       height: '200',
       width: '240',
       videoId: yt_id,
@@ -199,47 +199,51 @@ export function onYouTubeIframeAPIReady () { //must be global, called when youtu
     // if (youtube_player != null) {
     //     youtube_player.player_status_update("ready");
     // }
-    youtubeData = window.youtubePlayer.getVideoData();
-    
 
-    if (settings && settings.volumeMedia) {
+    if (youtubePlayer) {
+      youtubeData = youtubePlayer.getVideoData();
+      
 
-        var normalizedVolume = ((settings.volumeMedia - -80) * 100) / (20 - -80);
-        console.log("media volume " + normalizedVolume);
-        
-        youtubePlayer.setVolume(normalizedVolume);
-    }
-    
+      if (settings && settings.volumeMedia) {
 
-
-    if (youtubeData && youtubeTitleEl) {
-      console.log("gots youtubedata for " + JSON.stringify(youtubeData));
-      // let titlestring = youtubeData.author + "\n" + youtubeData.title;
-      youtubeTitleEl.setAttribute('text', {'value': youtubeData.author + "\n" + youtubeData.title});
-    }
-    if (timedEventsListenerMode != null && timedEventsListenerMode.toLowerCase() == 'youtube') {
-      SetVideoEventsData();
-    }
-    if (youtube_player == null || youtube_player == undefined) {
-      let interval = setInterval(() => {    
-        if (youtube_player) {
-          youtube_player.player_status_update("ready");
-          clearInterval(interval);
-        } else {
-          // InitAFrameYouTubePlayer();
-        }
-      }, 1000); 
-
-    } else {
-      if (settings.volumeMedia) {
-        console.log("tryna set youtube player volume to " + settings.volumeMedia);
-        // youtube_player.setVolume(settings.volumeMedia);
-          var normalizedVolume = ((settings.volumeMedia - -80) * 100) / (20 - -80) * .01;
-        // youtubePlayer.setVolume(normalizedVolume);
+          var normalizedVolume = ((settings.volumeMedia - -80) * 100) / (20 - -80);
+          console.log("media volume " + normalizedVolume);
+          
+          youtubePlayer.setVolume(normalizedVolume);
       }
-        youtube_player.player_status_update("ready");
-    }  
-        youtubeReady = true;
+      
+            youtubeTime = youtubePlayer.getCurrentTime();
+            youtubeDuration = youtubePlayer.getDuration();
+
+      // if (youtubeData && youtubeTitleEl) {
+      //   console.log("gots youtubedata for " + JSON.stringify(youtubeData));
+      //   // let titlestring = youtubeData.author + "\n" + youtubeData.title;
+      //   youtubeTitleEl.setAttribute('text', {'value': youtubeData.author + "\n" + youtubeData.title});
+      // }
+      if (timedEventsListenerMode != null && timedEventsListenerMode.toLowerCase() == 'youtube') {
+        SetVideoEventsData();
+      }
+      if (youtube_player == null || youtube_player == undefined) {
+        let interval = setInterval(() => {    
+          if (youtube_player) {
+            youtube_player.player_status_update("ready");
+            clearInterval(interval);
+          } else {
+            // InitAFrameYouTubePlayer();
+          }
+        }, 1000); 
+
+      } else {
+        if (settings.volumeMedia) {
+          console.log("tryna set youtube player volume to " + settings.volumeMedia);
+          // youtube_player.setVolume(settings.volumeMedia);
+            var normalizedVolume = ((settings.volumeMedia - -80) * 100) / (20 - -80) * .01;
+          // youtubePlayer.setVolume(normalizedVolume);
+        }
+          // youtube_player.player_status_update("ready");
+      }  
+          youtubeReady = true;
+    }
   }
 
   function changeBorderColor(playerStatus) { 
@@ -291,58 +295,66 @@ export function onYouTubeIframeAPIReady () { //must be global, called when youtu
     } else {
       return;
     }
-    let duration = event.target.getDuration();
-    let interval;
-    if (event.data == YT.PlayerState.PLAYING) {
-      // alert('video started');
-        console.log("youtube is playing");
-        youtubeIsPlaying = true;
-        youtubeTime = youtubePlayer.getCurrentTime();
-        youtubeDuration = youtubePlayer.getDuration();
+    
+    if (event.target) {
+      // let duration = event.target.getDuration();
 
-        
-        console.log("youtube getVideoData " + JSON.stringify(youtubeData));
-        // youtubePlayer(youtubeIsPlaying);
-        let time = 0;
-        // let statsDiv = document.getElementById("transportStats");
-        
-        // this.el.emit('youtubeToggle', {isPlaying : true}, true);
+      // let duration = youtubePlayer.getDuration();
 
-        interval = setInterval(() => {
-          const time = event.target.getCurrentTime();
-          // const currentTime = time.toFixed(2);
-          // console.log(time.toFixed(2));
-          let percent = time / duration;
-          fancyTimeString = fancyTimeFormat(time)  + " / "+ fancyTimeFormat(duration.toFixed(2)) + " - " + (percent * 100).toFixed(2) +" %";
-          // if (statsDiv != null) {
-          //   statsDiv.innerHTML = timeString;
-          //   }
-          if (mainTransportSlider != null) {
-            // console.log("tryna set slider to " + percent);
-            mainTransportSlider.value = percent * 100;
-          }  
+      let interval;
+      if (event.data == YT.PlayerState.PLAYING && youtubePlayer) {
+        // alert('video started');
+          console.log("youtube is playing");
+          youtubeIsPlaying = true;
+          // youtubeTime = youtubePlayer.getCurrentTime();
+          // youtubeDuration = youtubePlayer.getDuration();
 
-          if (youtube_player != null) {
-            youtube_player.update_stats(fancyTimeString);
-            youtube_player.slider_update(percent);
+          
+          console.log("youtube getVideoData " + JSON.stringify(youtubeData));
+          // youtubePlayer(youtubeIsPlaying);
+          let time = 0;
+          // let statsDiv = document.getElementById("transportStats");
+          
+          // this.el.emit('youtubeToggle', {isPlaying : true}, true);
+
+          if (youtubePlayer && youtubeData && youtubeReady && event.target) {
+            interval = setInterval(() => {
+              const time = event.target.getCurrentTime();
+              // const currentTime = time.toFixed(2);
+              // console.log(time.toFixed(2));
+              let percent = time / youtubeDuration;
+              fancyTimeString = fancyTimeFormat(time)  + " / "+ fancyTimeFormat(youtubeDuration.toFixed(2)) + " - " + (percent * 100).toFixed(2) +" %";
+              // if (statsDiv != null) {
+              //   statsDiv.innerHTML = timeString;
+              //   }
+              if (mainTransportSlider != null) {
+                // console.log("tryna set slider to " + percent);
+                mainTransportSlider.value = percent * 100;
+              }  
+
+              // if (youtube_player != null) { //3D player
+              //   youtube_player.update_stats(fancyTimeString);
+              //   youtube_player.slider_update(percent);
+              // }
+              MediaTimeUpdate(currentMediaName + "<br>" + fancyTimeString, percent);  //updates stats div and modal stats div
+            }, 500); 
           }
-          MediaTimeUpdate(currentMediaName + "<br>" + fancyTimeString, percent);  //updates stats div and modal stats div
-        }, 100); 
-      } else if(event.data == YT.PlayerState.PAUSED) {
-        //  alert('video paused');
-        youtubeIsPlaying = false;
-        console.log("youtube is not playing");
-        clearInterval(interval);
-        // this.el.emit('youtubeToggle', {isPlaying : false}, true);
-      }
-      // let interval = setInterval(() => {
-      //   if (youtubeIsPlaying) {
-      //     console.log(event.target.getCurrentTime());
-      //   } else {
-      //     clearInterval(interval);
-      //   }
-      // }, 100);
-    changeBorderColor(event.data);
+        } else if(event.data == YT.PlayerState.PAUSED) {
+          //  alert('video paused');
+          youtubeIsPlaying = false;
+          console.log("youtube is not playing");
+          clearInterval(interval);
+          // this.el.emit('youtubeToggle', {isPlaying : false}, true);
+        }
+        // let interval = setInterval(() => {
+        //   if (youtubeIsPlaying) {
+        //     console.log(event.target.getCurrentTime());
+        //   } else {
+        //     clearInterval(interval);
+        //   }
+        // }, 100);
+      changeBorderColor(event.data);
+  }
   }
 
   export function MediaTimeUpdate (timeString, percentage) {
