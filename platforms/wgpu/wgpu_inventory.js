@@ -32,11 +32,13 @@ export let equipOnLoadEvent; //save event till safe to load
 
 export let sceneInventory = [];
 
+let sceneInventoryObjex = [];
 export let equippedInstanceTags; //
+
 
 const eventEl = document.getElementById("eventEl");
 
-export async function LoadSceneInventory () { //  user inventory loaded in dialogs.js
+export async function LoadSceneInventory () { //  not userInventory, but stuff that has been dropped into volatile sceneInventory
 
     // GetUserInventory();
     const sceneInventoryEl = document.getElementById("sceneInventory"); //popped serverside
@@ -52,13 +54,23 @@ export async function LoadSceneInventory () { //  user inventory loaded in dialo
 
     
 
-    let items = await GetUserInventoryAsync();
+    await GetUserInventoryAsync();
     // 
     console.log("three userInventory " + JSON.stringify(uniqueItems));
+    // console.log("three userInventory " + JSON.stringify(items));
     if (uniqueItems && uniqueItems.length) { //hrm still null
+    // if (items && items.length) { //hrm still null
         
-        // AddUserInventoryObjects(uniqueItems);
-        FetchUserInventoryObjex(uniqueItems)
+        AddUserInventoryObjects(uniqueItems);
+        // FetchUserInventoryObjex(items)
+    }
+    console.log("scene inventory objex : " + JSON.stringify(sceneInventoryObjex));
+    LoadSceneInventoryObjex();
+}
+
+async function LoadSceneInventoryObjex () {
+   for (const sio of sceneInventoryObjex) {
+        await LoadAndDropSingleObject(sio.object, sio.location);
     }
 }
 
@@ -489,28 +501,24 @@ async function DropInventoryObject (objectData, action, inventoryID) {
     // // if (objex.inventoryItems != undefined && objex.inventoryItems.length > 0) {
     //     this.sceneInventoryItems = inventory_items;
     // }
-    console.log("gots scene inventory items: " + JSON.stringify(sceneInventory));
+    console.log("gots sceneinventory items: " + JSON.stringify(sceneInventory));
     //wait, need to cache the locations where to place the fetched objs... :|
     if (sceneInventory) {
         for (let i = 0; i < sceneInventory.length; i++) {
-        // if (sceneInventory[i].objectID && ReturnObjectData(sceneInventory[i].objectID) == null) { //if we don't already have this object data, need to fetch it
-        //     if (!oIDs.includes(sceneInventory[i].objectID)) { //prevent duplicates
-        //     // if ()
-        if (sceneInventory[i].objectID) {
+       
+        if (sceneInventory[i].objectID) { //just check that the thing has a valid oID
             console.log( sceneInventory[i].objectID)
             oIDs.push(sceneInventory[i].objectID);
         }
-        //     console.log("gotsa oID from scene inventory that needs fetching!");
-        //     }
-        // }
+
         }
     }
-    console.log("need to fetch inventory: " + oIDs);
+    // console.log("need to fetch sceneinventory: " + oIDs);
     FetchSceneInventoryObjex(oIDs); 
     
 }
 
-  function FetchUserInventoryObjex(oIDs) { //fetch scene inventory objects, i.e. stuff dropped by users, at start to populate scene
+  function FetchUserInventoryObjex(oIDs) { //fetch user inventory objects, collected and persisted in userInventory
     // let objexEl = document.getElementById('sceneObjects');    
     if (oIDs.length > 0) {
       // objexEl.components.mod_objex.dropObject(data.inventoryObj.objectID);
@@ -542,7 +550,7 @@ async function DropInventoryObject (objectData, action, inventoryID) {
 
 
 
-  function FetchSceneInventoryObjex(oIDs) { //fetch scene inventory objects, i.e. stuff dropped by users, at start to populate scene
+  function FetchSceneInventoryObjex(oIDs) { //fetch scene inventory objects, i.e. stuff dropped by users, as part of volatile sceneInventory
     // let objexEl = document.getElementById('sceneObjects');    
     if (oIDs.length > 0) {
       // objexEl.components.mod_objex.dropObject(data.inventoryObj.objectID);
@@ -574,7 +582,11 @@ async function DropInventoryObject (objectData, action, inventoryID) {
                             response.objex[i].fromSceneInventory = true;
                             response.objex[i].sceneInventoryID = sceneInventory[s]._id;
                             console.log("scene inventory object " + response.objex[i].name + " inventoryID " + response.objex[i].sceneInventoryID);
-                            LoadAndDropSingleObject(response.objex[i], sceneInventory[s].location);
+                            const si = {}
+                            si.object = response.objex[i];
+                            si.location = sceneInventory[s].location;
+                            sceneInventoryObjex.push(si);
+                            // await LoadAndDropSingleObject(response.objex[i], sceneInventory[s].location);
                         
                         }
                     }
@@ -583,6 +595,7 @@ async function DropInventoryObject (objectData, action, inventoryID) {
                     // //   objexEl.components.mod_objex.loadSceneInventoryObjects(); //ok load em up
                     // }
                 }
+
                     //     } else {
                     //     //   objexEl.components.mod_objex.loadSceneInventoryObjects(); //ok load em up
                     //     }

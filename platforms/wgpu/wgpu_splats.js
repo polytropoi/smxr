@@ -48,7 +48,7 @@ export async function InitSplats () {
                 // splat.rotation.set(xrot, yrot, Math.PI, 'XYZ');
                 splat.rotation.set(xrot, yrot, zrot, 'XYZ');
 
-                if (!splatObjex[i].locationData.locationTags.includes("flip")) {
+                if (splatObjex[i].locationData.locationTags.includes("flip")) {
                      splat.rotation.x = Math.PI;
                 }
                 // splat.rotation.x = Math.PI;

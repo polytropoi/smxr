@@ -774,7 +774,7 @@ export async function LoadLocationObjex() { // wait to load these, might need na
     }
 }
 
-export async function LoadAndDropSingleObject (oData, locationData) { //eg drop
+export async function LoadAndDropSingleObject (oData, locationData) { //eg stuff that has been dropped by users into the sceneInventory
 
     try {
     const sceneObjectID = oData._id + "_so_" +  Math.floor(Date.now()/1000);

@@ -2026,7 +2026,7 @@ export async function GetUserInventoryAsync () {
       //  (async () => { //hrm where to put this?
         try {
           
-          const response = await fetch('/user_inventory/' + userData.userID);
+          const response = await fetch('/user_inventory/' + userData.userID); //
           if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
           }
@@ -2075,7 +2075,7 @@ export async function GetUserInventoryAsync () {
                     responseString = responseString + "<button class=\x22btnInventory\x22 data-inventoryID=\x22"+uniqueItems[u]+"\x22 >"+buttonNameString+"</button>";
                     
                   }
-                  //  console.log("UNIQUE USERINVENTORY ITEMS " + uniqueItems);
+                   console.log("UNIQUE USERINVENTORY ITEMS " + uniqueItems);
                   //   return uniqueItems;
               }
             }
@@ -2088,6 +2088,7 @@ export async function GetUserInventoryAsync () {
               inventoryDisplayEl.innerHTML = responseString;
               // console.log("inventoryDisplay string " + responseString );
             }
+            // return uniqueItems;
         }
     // })();  
   }

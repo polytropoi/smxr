@@ -532,7 +532,7 @@
 		// GetUserInventory();
 		StartPopup(loadingHeader, 'Loading Inventories....', false);
 		await LoadSceneInventory(); //both scene and user inventories
-
+		// LoadSceneInventoryObjex();
 		if (doPostProcessing) {
 			const scenePass = pass( scene, camera );
 			const scenePassColor = scenePass.getTextureNode();

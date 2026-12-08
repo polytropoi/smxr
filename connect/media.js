@@ -285,6 +285,10 @@ export function onYouTubeIframeAPIReady () { //must be global, called when youtu
   //   }
   // }
 
+  function YouTubeUpdate(isPlaying) {
+
+  }
+
   function onYoutubePlayerStateChange(event) { //youtube player events
 
     // // let interval = null;
@@ -317,9 +321,12 @@ export function onYouTubeIframeAPIReady () { //must be global, called when youtu
           
           // this.el.emit('youtubeToggle', {isPlaying : true}, true);
 
-          if (youtubePlayer && youtubeData && youtubeReady && event.target) {
+          if (youtubePlayer && youtubeData && youtubeReady && event.target && window.youtubePlayer) {
             interval = setInterval(() => {
-              const time = event.target.getCurrentTime();
+              let time = event.target.getCurrentTime();
+              if (!time) {
+                time = window.youtubePlayer.getCurrentTime();
+              }
               // const currentTime = time.toFixed(2);
               // console.log(time.toFixed(2));
               let percent = time / youtubeDuration;
