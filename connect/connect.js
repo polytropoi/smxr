@@ -7,6 +7,7 @@ import { SetTimedEventsListenerMode, timeKeysData, SetTimeKeysData, SetPrimaryAu
 import { settings, profile, mods } from "../connect/settings.js";
 
 import { socket, mySocketID, roomUsers, stringRoomUsers } from "../connect/socket.js";
+import { youtubeData, ytdeets } from "./media.js";
 
 /////////////////// main onload function, populate settings, etc. and some client-side utils & modding functions
 export let room = window.location.pathname.split("/").pop(); //just the string after last slash (short code)
@@ -635,6 +636,9 @@ export function ReturnAttributions () {
 
          attribString = attribString + "<p>"+attributions[i]+"</p>";
       }
+   }
+   if (youtubeData) {
+      attribString = attribString + "<p>" + ytdeets.title + " from <a href=\x22"+ytdeets.author_url+"\x22 target=\x22_blank\x22>" + ytdeets.author_name + "</a></p>";
    }
    return attribString;
 }

@@ -57,7 +57,7 @@ let transportTimeStatsEl = null;
 let youtubeState = "";
 let youtubeTitleEl = "";
 export let youtubeData; //transport time, etc
-let ytdeets = ""; //title, author, credits
+export let ytdeets = ""; //title, author, credits
 export let youtubeReady = false;
 export let youtubePlayer; //actual yt player, assigned to window.youtubePlayer
 
@@ -211,9 +211,12 @@ export function onYouTubeIframeAPIReady () { //must be global, called when youtu
           
           youtubePlayer.setVolume(normalizedVolume);
       }
-      
-            youtubeTime = youtubePlayer.getCurrentTime();
-            youtubeDuration = youtubePlayer.getDuration();
+      const lastPause = localStorage.getItem("media_paused_time");
+      if (lastPause) {
+        youtubePlayer.seekTo(lastPause, true);
+      }
+      youtubeTime = youtubePlayer.getCurrentTime();
+      youtubeDuration = youtubePlayer.getDuration();
 
       // if (youtubeData && youtubeTitleEl) {
       //   console.log("gots youtubedata for " + JSON.stringify(youtubeData));
@@ -316,17 +319,18 @@ export function onYouTubeIframeAPIReady () { //must be global, called when youtu
           
           console.log("youtube getVideoData " + JSON.stringify(youtubeData));
           // youtubePlayer(youtubeIsPlaying);
-          let time = 0;
+          let time = youtubePlayer.getCurrentTime();
           // let statsDiv = document.getElementById("transportStats");
           
           // this.el.emit('youtubeToggle', {isPlaying : true}, true);
 
-          if (youtubePlayer && youtubeData && youtubeReady && event.target && window.youtubePlayer) {
+          if (time && youtubePlayer && youtubeData && youtubeReady) {
             interval = setInterval(() => {
-              let time = event.target.getCurrentTime();
-              if (!time) {
-                time = window.youtubePlayer.getCurrentTime();
-              }
+
+              time = youtubePlayer.getCurrentTime();
+              // if (!time) {
+              //   time = event.target.getCurrentTime(); 
+              // }
               // const currentTime = time.toFixed(2);
               // console.log(time.toFixed(2));
               let percent = time / youtubeDuration;
@@ -345,12 +349,16 @@ export function onYouTubeIframeAPIReady () { //must be global, called when youtu
               // }
               MediaTimeUpdate(currentMediaName + "<br>" + fancyTimeString, percent);  //updates stats div and modal stats div
             }, 500); 
+          } else {
+            MediaTimeUpdate("playing " +currentMediaName);
           }
         } else if(event.data == YT.PlayerState.PAUSED) {
           //  alert('video paused');
           youtubeIsPlaying = false;
           console.log("youtube is not playing");
           clearInterval(interval);
+          MediaTimeUpdate("paused " +currentMediaName);
+          localStorage.setItem("media_paused_time", youtubePlayer.getCurrentTime());
           // this.el.emit('youtubeToggle', {isPlaying : false}, true);
         }
         // let interval = setInterval(() => {
