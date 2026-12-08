@@ -222,19 +222,23 @@
 			
 		InitEnvMap();
 
+		if (settings && settings.sceneTags && settings.sceneTags.includes("no physics")) {
 
-		StartPopup(loadingHeader, 'Loading Physics....', false);
-		if (settings && settings.sceneTags && settings.sceneTags.includes("no gravity") ) {
-			const gravity = {x:0, y:0, z:0};
-			await InitRapier(gravity); 
-		} else if (settings && settings.sceneTags && settings.sceneTags.includes("low gravity") ) {
-			const gravity = {x:0, y:-0.25, z:0}; //"earthlike"
-			await InitRapier(gravity); //gravityMode
 		} else {
-			const gravity = {x:0, y:-9.81, z:0}; //"earthlike"
-			await InitRapier(gravity); //gravityMode
+
+			StartPopup(loadingHeader, 'Loading Physics....', false);
+			if (settings && settings.sceneTags && settings.sceneTags.includes("no gravity") ) {
+				const gravity = {x:0, y:0, z:0};
+				await InitRapier(gravity); 
+			} else if (settings && settings.sceneTags && settings.sceneTags.includes("low gravity") ) {
+				const gravity = {x:0, y:-0.25, z:0}; //"earthlike"
+				await InitRapier(gravity); //gravityMode
+			} else {
+				const gravity = {x:0, y:-9.81, z:0}; //"earthlike"
+				await InitRapier(gravity); //gravityMode
+			}
+			
 		}
-		
 		StartPopup(loadingHeader, 'Loading Locations....', false);
 		await InitLocations(); //calls initSystems...
 

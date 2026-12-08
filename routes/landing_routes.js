@@ -17,7 +17,7 @@ import { ReturnPresignedUrl } from "../connect/objectStore.js";
 
 import { ObjectId } from "mongodb";
 // import { mappicURL } from "../connect/landing.js";
-
+import chalk from 'chalk';
 
 
 const nonLocalDomains = ["regalrooms.tv"]; //TODO you know what! (put this in sceneDomain object)
@@ -386,6 +386,8 @@ landing_router.get('/:_id', function (req, res) {
             if (!sceneData) {
                 throw ("scene not found!");
             }
+
+            console.log(chalk.red(JSON.stringify(sceneData.sceneEnabledClientTypes))); 
             let accessScene = true;
             //TODO conditional on ?
             saveTraffic(req, sceneData.sceneDomain, sceneData.short_id);

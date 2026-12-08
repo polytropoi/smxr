@@ -1316,7 +1316,7 @@ export function GoToNext() {
     
    // } else if ((settings.sceneType.toLowerCase() == "aframe" || settings.sceneType.toLowerCase() == "default") && settings.hasBgMap) { 
       
-   } else if (settings.sceneType == "aframe") {
+   } else if (settings.sceneType == "aframe" || settings.sceneType.toLowerCase() == "default") {
      
          let curveDriver = document.getElementById("cameraCurve");
          if (curveDriver && settings && timedEventsListenerMode ) {

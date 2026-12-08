@@ -14,7 +14,7 @@ import { userData, room } from '../../../connect/connect.js';
 import { locationData, locationObjex, locations } from './wgpu_locations.js';
 import { EquipObject } from './wgpu_inventory.js';
 import { CreatePointLight } from './wgpu_lights.js';
-import { AddDynamicBody, getPlayerBody, kinematicBodies } from './wgpu_physics.js';
+import { AddDynamicBody, getPlayerBody, kinematicBodies, world } from './wgpu_physics.js';
 import { uiMode, ShowHTMLPopup, HideHTMLPopup, popup } from './wgpu_ui.js';
 import { triggerAudioController } from './wgpu_media.js';
 // import { equippedRigidbody } from './three_physics.js';
@@ -257,15 +257,17 @@ export class SceneObject { //things with Actions and fancy params, e.g. characte
         }
 }
     async setEquippedRigidbody () {
-        const worldPosition = new THREE.Vector3();
-        this.object.getWorldPosition(worldPosition);
-        console.log("setting equippedRigidbody position " + JSON.stringify(worldPosition));
-        const colliderScale = this.objectData.colliderScale ? this.objectData.colliderScale : 1;
-        const yPosFudge = this.objectData.yPosFudge ? this.objectData.yPosFudge : 0; //offset the collider on y axis
-        equippedRigidbody = await AddDynamicBody(this.object, worldPosition, colliderScale, yPosFudge, true, this.objectParent);        !!!!!!!!!
-        equippedRigidbody.rigidbody.setEnabled(false);
-        // equippedRigidbody.disable();
-        // SetEquippedRigidbody(rbody);
+        if (world) {
+            const worldPosition = new THREE.Vector3();
+            this.object.getWorldPosition(worldPosition);
+            console.log("setting equippedRigidbody position " + JSON.stringify(worldPosition));
+            const colliderScale = this.objectData.colliderScale ? this.objectData.colliderScale : 1;
+            const yPosFudge = this.objectData.yPosFudge ? this.objectData.yPosFudge : 0; //offset the collider on y axis
+            equippedRigidbody = await AddDynamicBody(this.object, worldPosition, colliderScale, yPosFudge, true, this.objectParent);        !!!!!!!!!
+            equippedRigidbody.rigidbody.setEnabled(false);
+            // equippedRigidbody.disable();
+            // SetEquippedRigidbody(rbody);
+        }
     }
     dequip () {
         this.object.userData.isEquipped = false;

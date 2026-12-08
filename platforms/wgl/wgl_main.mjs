@@ -166,21 +166,26 @@
 
 
 		StartPopup(loadingHeader, 'Loading Physics...', false);
-		if (settings && settings.sceneTags && settings.sceneTags.includes("no gravity") ) {
-					// loadingString = "<h1>" + loadingHeader + "</h1><br><h4>Physics....<h4>";
-						
-			const gravity = {x:0, y:0, z:0};
-			await InitRapier(gravity); 
-		} else if (settings && settings.sceneTags && settings.sceneTags.includes("low gravity") ) {
-		// 	loadingString = "<h1>" + loadingHeader + "</h1><br><h4>Physics....<h4>";
-		// ShowPopup(null, loadingString);
-			const gravity = {x:0, y:-0.25, z:0}; //"earthlike"
-			await InitRapier(gravity); //gravityMode
+		if (settings && settings.sceneTags && settings.sceneTags.includes("no physics")) {
+
 		} else {
-		// 	loadingString = "<h1>" + loadingHeader + "</h1><br><h4>Physics....<h4>";
-		// ShowPopup(null, loadingString);
-			const gravity = {x:0, y:-9.81, z:0}; //"earthlike"
-			await InitRapier(gravity); //gravityMode
+
+			if (settings && settings.sceneTags && settings.sceneTags.includes("no gravity") ) {
+						// loadingString = "<h1>" + loadingHeader + "</h1><br><h4>Physics....<h4>";
+							
+				const gravity = {x:0, y:0, z:0};
+				await InitRapier(gravity); 
+			} else if (settings && settings.sceneTags && settings.sceneTags.includes("low gravity") ) {
+			// 	loadingString = "<h1>" + loadingHeader + "</h1><br><h4>Physics....<h4>";
+			// ShowPopup(null, loadingString);
+				const gravity = {x:0, y:-0.25, z:0}; //"earthlike"
+				await InitRapier(gravity); //gravityMode
+			} else {
+			// 	loadingString = "<h1>" + loadingHeader + "</h1><br><h4>Physics....<h4>";
+			// ShowPopup(null, loadingString);
+				const gravity = {x:0, y:-9.81, z:0}; //"earthlike"
+				await InitRapier(gravity); //gravityMode
+			}
 		}
 		
 

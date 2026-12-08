@@ -118,43 +118,45 @@ export function RemoveRigidbody(rbody) {
 }
 export async function InitStaticObjex () { //e.g. ground, walls, etc.. - do first
     
-  if (staticObjex.length) {
-    for (let i = 0; i < staticObjex.length; i++) {
-  
-      console.log("tryna init staticObjex " + staticObjex[i].locationData.name + " hide " + staticObjex[i].isHidden + " meshname " +  staticObjex[i].mesh.name);
-      let staticMesh = staticObjex[i].mesh;
-      if (!staticObjex[i].mesh) {
-            const geo = new THREE.PlaneGeometry(locationData[i].xscale, locationData[i].zscale, 10, 10);
-              const material = new THREE.MeshStandardMaterial( { color: 'blue', wireframe: true } );
-              const mesh = new THREE.Mesh(geo,material);
-                scene.add(mesh);
-              staticObject.mesh = mesh;
-              mesh.rotation.x = -Math.PI / 2;
-              mesh.position.set(staticObjex[i].locationData.x, staticObjex[i].locationData.z, staticObjex[i].locationData.z);
-              staticMesh = mesh;
-              staticMesh.name = "staticMesh";
-             
-      }
-      if (staticObjex[i].locationData.locationTags && staticObjex[i].locationData.locationTags.includes("hide")) {
-          staticMesh.visible = false;
-      }
-      const pos = new THREE.Vector3(parseFloat(staticObjex[i].locationData.x), parseFloat(staticObjex[i].locationData.y), parseFloat(staticObjex[i].locationData.z));
+  if (world) {
+    if (staticObjex.length) {
+      for (let i = 0; i < staticObjex.length; i++) {
     
-      await createStaticCollider(staticMesh, pos);
-        
-    }
-    WaitAndInit();
-  } else if (useDefaultCollider) {
-      let colliderDesc = RAPIER.ColliderDesc.cuboid(150,.1,150);
-      const rbDesc = RAPIER.RigidBodyDesc.fixed().setTranslation(0,-6.1,0);
-      const staticBody = await world.createRigidBody(rbDesc);
-      let collider = await world.createCollider(colliderDesc, staticBody);
-      collider.setRestitution(.5);
-      collider.setRestitutionCombineRule(RAPIER.CoefficientCombineRule.Min);
+        console.log("tryna init staticObjex " + staticObjex[i].locationData.name + " hide " + staticObjex[i].isHidden + " meshname " +  staticObjex[i].mesh.name);
+        let staticMesh = staticObjex[i].mesh;
+        if (!staticObjex[i].mesh) {
+              const geo = new THREE.PlaneGeometry(locationData[i].xscale, locationData[i].zscale, 10, 10);
+                const material = new THREE.MeshStandardMaterial( { color: 'blue', wireframe: true } );
+                const mesh = new THREE.Mesh(geo,material);
+                  scene.add(mesh);
+                staticObject.mesh = mesh;
+                mesh.rotation.x = -Math.PI / 2;
+                mesh.position.set(staticObjex[i].locationData.x, staticObjex[i].locationData.z, staticObjex[i].locationData.z);
+                staticMesh = mesh;
+                staticMesh.name = "staticMesh";
+              
+        }
+        if (staticObjex[i].locationData.locationTags && staticObjex[i].locationData.locationTags.includes("hide")) {
+            staticMesh.visible = false;
+        }
+        const pos = new THREE.Vector3(parseFloat(staticObjex[i].locationData.x), parseFloat(staticObjex[i].locationData.y), parseFloat(staticObjex[i].locationData.z));
       
+        await createStaticCollider(staticMesh, pos);
+          
+      }
       WaitAndInit();
-  } else {
-    WaitAndInit();
+    } else if (useDefaultCollider) {
+        let colliderDesc = RAPIER.ColliderDesc.cuboid(150,.1,150);
+        const rbDesc = RAPIER.RigidBodyDesc.fixed().setTranslation(0,-6.1,0);
+        const staticBody = await world.createRigidBody(rbDesc);
+        let collider = await world.createCollider(colliderDesc, staticBody);
+        collider.setRestitution(.5);
+        collider.setRestitutionCombineRule(RAPIER.CoefficientCombineRule.Min);
+        
+        WaitAndInit();
+    } else {
+      WaitAndInit();
+    }
   }
 }
 export async function createStaticCollider (model) { // may not be added to the scene if hidden?
@@ -240,7 +242,7 @@ function WaitAndInit () {
 
   export async function getTriggerBody(triggerObject, locationData) { //
 
-      // if (player) {
+      if (world) {
     
         // const mesh = player;
         console.log("tryna set trigger body for "+ locationData.name);
@@ -279,12 +281,15 @@ function WaitAndInit () {
         // player.userData.update = update;
         // kinematicBodies.push(player);
         return { rigidbody };
+      } else {
+        return null;
+      }
  
   }
 
   export async function getPlayerBody(player) { //
 
-      if (player) {
+      if (world && player) {
             console.log("tryna set player body!");
         // const mesh = player;
         let rigidBodyDesc = RAPIER.RigidBodyDesc.kinematicPositionBased() //no, position based...
@@ -334,11 +339,15 @@ function WaitAndInit () {
 
 
   export async function LoadKinematicAgentMeshes () {
-    console.log("loading kinematicAgentMeshes..." + kinematicAgentMeshes.length);
-    for (let i = 0; i < kinematicAgentMeshes.length; i++) {
-      // await new Promise(r => setTimeout(r, 300));
-      const body = await getModelKinematicBody(kinematicAgentMeshes[i], kinematicAgentMeshes[i].userData.locationData, kinematicAgentMeshes[i].userData.objectData); //pass the index too
-      kinematicBodies.push(body);
+    if (world) {
+      console.log("loading kinematicAgentMeshes..." + kinematicAgentMeshes.length);
+      for (let i = 0; i < kinematicAgentMeshes.length; i++) {
+        // await new Promise(r => setTimeout(r, 300));
+        const body = await getModelKinematicBody(kinematicAgentMeshes[i], kinematicAgentMeshes[i].userData.locationData, kinematicAgentMeshes[i].userData.objectData); //pass the index too
+        kinematicBodies.push(body);
+      }
+    } else {
+      console.log("no physics world, caint LoadKinematicAgentMeshes!");
     }
   }
   export async function getModelKinematicBody(mesh, locData, objData) { 

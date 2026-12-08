@@ -17,7 +17,7 @@ import { ReturnPresignedUrl } from "../connect/objectStore.js";
 
 import { ObjectId } from "mongodb";
 import { isValid } from "shortid";
-
+import chalk from 'chalk';
 
 function getExtension(filename) {
     if (filename) {
@@ -406,6 +406,12 @@ wgl_router.get('/:_id', function (req, res) {
             if (!sceneData) {
                 throw ("scene not found!");
             }
+
+            console.log(chalk.red("sceneData.sceneEnabledClientTypes !!!!!!" + JSON.stringify(sceneData.sceneEnabledClientTypes)));
+            if (sceneData.sceneEnabledClientTypes && sceneData.sceneEnabledClientTypes.threeWebGL === false && isGuest) { //redirect to landing if this platform not enabled, and user is guesty
+                res.redirect('/landing/'+reqstring);
+                return;
+            } 
             let accessScene = true;
             //TODO conditional on ?
             saveTraffic(req, sceneData.sceneDomain, sceneData.short_id);

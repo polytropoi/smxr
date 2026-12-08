@@ -17,7 +17,7 @@ import { ReturnPresignedUrl } from "../connect/objectStore.js";
 
 import { ObjectId } from "mongodb";
 import { isValid } from "shortid";
-
+import chalk from 'chalk';
 
 function getExtension(filename) {
     if (filename) {
@@ -95,7 +95,7 @@ wgpu_router.get('/simple_three', function (req, res) {
     }
 );
 
-////////////////////PRIMARY /WEBXR ROUTE  e.g. /webxr/<short_id> ///////////////////
+////////////////////PRIMARY /WebGPU ROUTE  e.g. /wgpu/<short_id> ///////////////////
 wgpu_router.get('/:_id', function (req, res) { 
     
     var reqstring = entities.decodeHTML(req.params._id);
@@ -399,6 +399,11 @@ wgpu_router.get('/:_id', function (req, res) {
                     isGuest = false;
                 }
             }
+            console.log(chalk.red("sceneData.sceneEnabledClientTypes !!!!!!" + JSON.stringify(sceneData.sceneEnabledClientTypes)));
+            if (sceneData.sceneEnabledClientTypes && sceneData.sceneEnabledClientTypes.threeWeb === false && isGuest) { //redirect to landing if this platform not enabled, and user is guesty
+                res.redirect('/landing/'+reqstring);
+                return;
+            } 
             if (!sceneData.sceneShareWithPublic) { 
                 accessScene = false;
                 console.log("isGUest: " +isGuest+ " sceneShareWithSubscribers " + sceneData.sceneShareWithSubscribers);
@@ -1201,9 +1206,9 @@ wgpu_router.get('/:_id', function (req, res) {
                 const m_ids = sceneResponse.sceneModels.map(convertStringToObjectID);
                 const query = {"_id": {$in : m_ids}};
                 const models = await RunDataQuery("models", "find", query);
-                // console.log("sceneModels " + JSON.stringify(models));
+                console.log("sceneModels count : " + models.length);
                 for (let model of models) {
-                    console.log("model " + JSON.stringify(model));
+                    // console.log("model " + JSON.stringify(model));
                     if (model.item_type == "glb") {
                         const url = await ReturnPresignedUrl(process.env.ROOT_BUCKET_NAME, 'users/' + model.userID + "/gltf/" + model.filename, 6000);
                         model.url = url;
@@ -1215,7 +1220,7 @@ wgpu_router.get('/:_id', function (req, res) {
                     }
                 }
             
-                console.log("sceneModelz " + JSON.stringify(modelz));
+                // console.log("sceneModelz " + JSON.stringify(modelz));
             
                 const buff = Buffer.from(JSON.stringify(modelz)).toString("base64");
                 sceneModelsData = "<div id=\x22sceneModels\x22 data-models='"+buff+"'></div>";

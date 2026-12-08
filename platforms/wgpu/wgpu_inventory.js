@@ -64,7 +64,7 @@ export async function LoadSceneInventory () { //  not userInventory, but stuff t
         AddUserInventoryObjects(uniqueItems);
         // FetchUserInventoryObjex(items)
     }
-    console.log("scene inventory objex : " + JSON.stringify(sceneInventoryObjex));
+    console.log("scene inventory objex count " + sceneInventoryObjex.length + " :"  + JSON.stringify(sceneInventoryObjex));
     LoadSceneInventoryObjex();
 }
 

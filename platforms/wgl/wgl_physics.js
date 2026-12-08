@@ -144,6 +144,7 @@ export async function createDefaultCollider(locData) {
 
 export async function createStaticCollider (model) { // may not be added to the scene if hidden?
 
+  if (world) {
    console.log("tryna set static collider for model " + model.name);
     try { 
 
@@ -177,6 +178,9 @@ export async function createStaticCollider (model) { // may not be added to the 
     } finally {
 
     }
+  } else {
+    console.log("no world!@");
+  }
     
 }
 
@@ -310,7 +314,7 @@ function WaitAndInit () {
 
   export async function getPlayerBody(player) { //
 
-      if (player) {
+      if (world && player) {
     
         // const mesh = player;
         let rigidBodyDesc = RAPIER.RigidBodyDesc.kinematicPositionBased() //no, position based...
@@ -353,10 +357,12 @@ function WaitAndInit () {
 
 
   export async function LoadKinematicAgentMeshes () {
-    for (let i = 0; i < kinematicAgentMeshes.length; i++) {
-      // await new Promise(r => setTimeout(r, 300));
-      const body = await getModelKinematicBody(kinematicAgentMeshes[i], kinematicAgentMeshes[i].userData.locationData, kinematicAgentMeshes[i].userData.objectData); //pass the index too
-      kinematicBodies.push(body);
+    if (world) {
+      for (let i = 0; i < kinematicAgentMeshes.length; i++) {
+        // await new Promise(r => setTimeout(r, 300));
+        const body = await getModelKinematicBody(kinematicAgentMeshes[i], kinematicAgentMeshes[i].userData.locationData, kinematicAgentMeshes[i].userData.objectData); //pass the index too
+        kinematicBodies.push(body);
+      }
     }
   }
   export async function getModelKinematicBody(mesh, locData, objData) { 

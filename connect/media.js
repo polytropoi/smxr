@@ -214,6 +214,7 @@ export function onYouTubeIframeAPIReady () { //must be global, called when youtu
       const lastPause = localStorage.getItem("media_paused_time");
       if (lastPause) {
         youtubePlayer.seekTo(lastPause, true);
+        youtubePlayer.pauseVideo();
       }
       youtubeTime = youtubePlayer.getCurrentTime();
       youtubeDuration = youtubePlayer.getDuration();
@@ -309,7 +310,7 @@ export function onYouTubeIframeAPIReady () { //must be global, called when youtu
       // let duration = youtubePlayer.getDuration();
 
       let interval;
-      if (event.data == YT.PlayerState.PLAYING && youtubePlayer) {
+      if (event.data == YT.PlayerState.PLAYING && window.youtubePlayer) {
         // alert('video started');
           console.log("youtube is playing");
           youtubeIsPlaying = true;
@@ -319,12 +320,12 @@ export function onYouTubeIframeAPIReady () { //must be global, called when youtu
           
           console.log("youtube getVideoData " + JSON.stringify(youtubeData));
           // youtubePlayer(youtubeIsPlaying);
-          let time = youtubePlayer.getCurrentTime();
+          let time = window.youtubePlayer.getCurrentTime();
           // let statsDiv = document.getElementById("transportStats");
           
           // this.el.emit('youtubeToggle', {isPlaying : true}, true);
 
-          if (time && youtubePlayer && youtubeData && youtubeReady) {
+          if (time && window.youtubePlayer && youtubeData && youtubeReady) {
             interval = setInterval(() => {
 
               time = youtubePlayer.getCurrentTime();

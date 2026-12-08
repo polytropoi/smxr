@@ -77,7 +77,7 @@ export let allSceneObjex = []; //ground and active and static
 export let videoMeshes = {};
 
 let pointsOfInterest = [];
-let poiIndex = -1;
+let poiIndex = 0;
 
 // export let beatables = [];
 export async function LoadModel(url) {
@@ -220,16 +220,20 @@ export async function LocationEvent (event) {
     } else if (event.details.eventType == "GoToNext") {
         console.log("tryna goto "+ event.details);
         if (pointsOfInterest.length && player) {
-            poiIndex++;
+           
             if (poiIndex < pointsOfInterest.length) {
                 console.log("tryna GoToNext location " + poiIndex + " of " + pointsOfInterest.length + " = " + JSON.stringify(pointsOfInterest[poiIndex]));
                 player.position.set(pointsOfInterest[poiIndex].x, pointsOfInterest[poiIndex].y, pointsOfInterest[poiIndex].z);
+                player.updateMatrixWorld();
+                 poiIndex++;
                 // footerTextEl.innerHTML = pointsOfInterest[poiIndex].name;
                 
             } else {
                 poiIndex = 0;
                 console.log("tryna GoToNext location " + poiIndex + " of " + pointsOfInterest.length + " = " + JSON.stringify(pointsOfInterest[poiIndex]));
                 player.position.set(pointsOfInterest[poiIndex].x, pointsOfInterest[poiIndex].y, pointsOfInterest[poiIndex].z);
+                player.updateMatrixWorld();
+                poiIndex++;
                 // footerTextEl.innerHTML = pointsOfInterest[poiIndex].name;
             }
             
@@ -1347,7 +1351,9 @@ async function CreateDefaultLocationMarker(locationData) { //use default model o
         if (locationData.modelID && locationData.modelID.includes("primitive")) {
             model = await LoadLocationModel(null, locationData, true);
         } else {
-            model = await LoadLocationModel('https://servicemedia.s3.amazonaws.com/assets/models/poi1b.glb', locationData, true);
+            if (locationData.locationTags && locationData.locationTags.includes("show gizmo")) {
+                model = await LoadLocationModel('https://servicemedia.s3.amazonaws.com/assets/models/poi1b.glb', locationData, true);
+            }
             // locationData.modelID = "primitive_sphere";
             // model = await LoadLocationModel(null, locationData, true);
             // model.material.wireframe = true;
@@ -1355,8 +1361,10 @@ async function CreateDefaultLocationMarker(locationData) { //use default model o
         }
         // if (model) {
             CreatePointLight(locationData);
-            if (model)
-            scene.add(model.model);
+            if (model) {
+                scene.add(model.model);
+            }
+            
             // model.material.color = "orange";
             console.log("adding a light! ");
         // }

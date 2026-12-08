@@ -17,17 +17,19 @@ import { ReturnPresignedUrl } from "../connect/objectStore.js";
 
 import { ObjectId } from "mongodb";
 
-var minioClient = null;
-if (process.env.MINIOKEY && process.env.MINIOKEY != "" && process.env.MINIOENDPOINT && process.env.MINIOENDPOINT != "") {
-        const minio = require('minio');
-        minioClient = new minio.Client({
-        endPoint: process.env.MINIOENDPOINT,
-        port: 9000,
-        useSSL: false,
-        accessKey: process.env.MINIOKEY,
-        secretKey: process.env.MINIOSECRET
-    });
-}
+import chalk from 'chalk';
+
+// var minioClient = null;
+// if (process.env.MINIOKEY && process.env.MINIOKEY != "" && process.env.MINIOENDPOINT && process.env.MINIOENDPOINT != "") {
+//         const minio = require('minio');
+//         minioClient = new minio.Client({
+//         endPoint: process.env.MINIOENDPOINT,
+//         port: 9000,
+//         useSSL: false,
+//         accessKey: process.env.MINIOKEY,
+//         secretKey: process.env.MINIOSECRET
+//     });
+// }
 
 const nonLocalDomains = ["regalrooms.tv", "bishopstudiosaustin.com"]; //TODO you know what! (put this in sceneDomain object)
 
@@ -409,7 +411,13 @@ aframe_router.get('/:_id', function (req, res) {
             // console.log("sceneData is " + sceneData._id);
             if (!sceneData) {
                 throw ("scene not found!");
+                
             }
+            console.log(chalk.red("sceneData.sceneEnabledClientTypes !!!!!!" + JSON.stringify(sceneData.sceneEnabledClientTypes)));
+            if (sceneData.sceneEnabledClientTypes && sceneData.sceneEnabledClientTypes.aframeWeb === false && isGuest) { //redirect to landing if this platform not enabled, and user is guesty
+                res.redirect('/landing/'+reqstring);
+                return;
+            } 
             let accessScene = true;
             //TODO conditional on ?
             saveTraffic(req, sceneData.sceneDomain, sceneData.short_id);
