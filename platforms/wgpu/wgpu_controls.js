@@ -31,9 +31,6 @@ import { uiMode, SetUIMode, InitReticle, textContainers, ThreeDeeText, HTMLText,
 
 import {PlayPauseMedia, showDialogPanel} from '../../../connect/dialogs.js';
 
-
-
-
 // let  = new TransformControls(camera, renderer.domElement);
 // control.attach(objectToTransform);
 
@@ -44,7 +41,6 @@ import { mySocketID } from '../../connect/socket.js';
 import { SaveLocalData } from '../../connect/indexedDb.js';
 import { SynthHit, synthKeys, synthTransports } from './wgpu_synths.js';
 import { CreateNewLocation, keydown, SceneManglerModal } from '../../connect/dialogs.js';
-
 
 // import { getPlayerBody } from './three_physics.js';
 
@@ -320,11 +316,11 @@ export function SetControls(cameraMode, cameraFOV) {
         scene.add(pointerGizmo);
 
        
-        if (settings.sceneTags.includes("allow mods")) {
+        if (!settings.sceneTags.includes("no mods")) {
             allowMods = true;
             InitTransformControls();
         }
-
+        
 
 
     } else if (cameraMode == "Fixed") {
