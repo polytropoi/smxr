@@ -320,12 +320,12 @@ export function onYouTubeIframeAPIReady () { //must be global, called when youtu
           
           console.log("youtube getVideoData " + JSON.stringify(youtubeData));
           // youtubePlayer(youtubeIsPlaying);
-          let time = window.youtubePlayer.getCurrentTime();
+          let time = youtubePlayer.getCurrentTime();
           // let statsDiv = document.getElementById("transportStats");
           
           // this.el.emit('youtubeToggle', {isPlaying : true}, true);
 
-          if (time && window.youtubePlayer && youtubeData && youtubeReady) {
+          if (time && youtubePlayer && youtubeData && youtubeReady) {
             interval = setInterval(() => {
 
               time = youtubePlayer.getCurrentTime();

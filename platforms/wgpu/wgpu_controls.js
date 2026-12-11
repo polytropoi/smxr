@@ -1454,13 +1454,13 @@ export function onHicClick (event) {
 export function onMouseDown(event) { // on threejs object
     // playerReadyToNav = true;
     console.log("mousedown event " + event.target.id + " " + lastHitObjectName);
-    // event.stopPropagation();// duh!
+    event.stopPropagation();// duh!
     
     if (showDialogPanel) {
         console.log("showDialogPanel is true, returning...");
         return;
     } else {
-        event.stopPropagation();// duh!
+        // event.stopPropagation();// duh!
     }
    
 

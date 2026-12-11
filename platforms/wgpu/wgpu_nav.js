@@ -462,13 +462,6 @@ import { sceneExtent } from './wgpu_environment.js';
             this.object.userData.NavAgentInstance = this; // add this kinda class object instance to the userdata, to enable fetching instance from e.g. raycast
             this.downcaster = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(0, - 1, 0), 0, 50);
 
-            //  const raypos = this.raycastedPosition(); //expensive, so throttle...
-            // if (raypos && raypos.y) {
-            //     // if ((raypos.y - player.position.y) > .3) {
-            //     console.log("tryna snap to raypos.y " + raypos.y);
-            //     this.object.position.y = raypos.y;
-            //     // }
-            // }
             this.snapToGround();
         }
 
@@ -989,7 +982,7 @@ import { sceneExtent } from './wgpu_environment.js';
         }
         
         snapToGround (uselerp) {
-            if (Math.random() > .5) {
+            if (this.readyToNav && this.pathfinder && Math.random() > .5) {
                 let raypos;
                 raypos = this.raycastedPosition(); //expensive, so throttle...
                 if (raypos && raypos.y) {
@@ -999,11 +992,11 @@ import { sceneExtent } from './wgpu_environment.js';
                     if (uselerp) {
                         this.object.position.y = lerp(this.object.position.y, raypos.y, 0.3); 
                     } else {
-                        // this.object.position.y = raypos.y;
-                        const closestNode = pathfinding.getClosestNode(this.object.position, ZONE, this.navMeshGroup);
-                        const snappedStart = closestNode.centroid; 
+                        this.object.position.y = raypos.y;
+                        // const closestNode = this.pathfinder.getClosestNode(this.object.position, ZONE, this.navMeshGroup);
+                        // const snappedStart = closestNode.centroid; 
 
-                        this.object.position.set(snappedStart.x, snappedStart.y, snappedStart.z);
+                        // this.object.position.set(this.object.position.x, snappedStart.y, snappedStart.z);
                     }
                 }
             }

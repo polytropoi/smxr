@@ -405,7 +405,7 @@ export async function InstanceOnSurface (model, count, scaleFactor, yMod, shader
        
         for (let s = 0; s < instancedMeshes.length; s++) {
           
-            instancedMeshes[s].name = "iMesh_" + locData.name;
+            instancedMeshes[s].name = locData.name;
             if (locData.locationTags && locData.locationTags.includes("active")) {
                 activeObjex.push(instancedMeshes[s]);
                 instancedMeshes[s].userData.locationData = locData;

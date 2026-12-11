@@ -29,6 +29,7 @@ export let lastEvent;
 // export const sceneObjectsArray = []; //array with all the object data
 
 export function ActionSwitch (event) { //input from simple html popups
+    event.stopPropagation();
     console.log("ActionSwitch event " + JSON.stringify(event));
     const type = event.target.dataset.type; //e.g. markerType
     const data = event.target.dataset.data; //e.g. eventData or sceneObjectID

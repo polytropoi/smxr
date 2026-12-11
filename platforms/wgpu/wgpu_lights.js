@@ -142,7 +142,7 @@ export function CreatePointLight(locationData, parent) {
     console.log("tryna create point light with color data " + locationData.color);
 
 
-    if (!locationData.yscale) {
+    if (!locationData.yscale || locationData.yscale == 0) {
         locationData.yscale = 1;
     }
     if (locationData.locationTags && locationData.locationTags.includes("fire")) {
@@ -208,9 +208,11 @@ export function CreatePointLight(locationData, parent) {
 
     } else if (locationData.locationTags &&  locationData.locationTags.includes("candle")) {
 
-        
-        console.log("tryna create candle size " + locationData.yscale);
-    
+        let lightcolor = "yellow";
+        if (settings.sceneColor1Alt && settings.sceneColor1Alt != '#000000') {
+            lightcolor = settings.sceneColor1Alt;
+        }
+        console.log("tryna create candle size " + locationData.yscale + " color " + lightcolor);
         const light = new THREE.PointLight( settings.sceneColor1Alt, parseFloat(locationData.yscale), parseFloat(locationData.yscale) * 8);
                     // const light = new THREE.PointLight( settings.sceneColor1Alt, 100, 100);
                     // light.intensity = .1;
@@ -234,7 +236,7 @@ export function CreatePointLight(locationData, parent) {
                 return flickerIntensity.mul(flickerSignal).mul(.1);
             });
 
-            const lightColor = color(settings.sceneColor1Alt);
+            const lightColor = color(lightcolor);
 
             light.colorNode = vec3(0xff, 0xaa, 0x00).mul(flickerEffect()).mul(lightColor);
         }

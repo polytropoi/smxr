@@ -48,7 +48,7 @@ let sceneEnvironmentPreset;
 const popup = document.getElementById("popup");
 const startPop = document.getElementById("startPop");
 
-let listenersInitialized = true;
+let listenersInitialized = false;
 
 window.PlayPauseMedia = PlayPauseMedia;
 window.PlayerToLocation = PlayerToLocation;
@@ -178,9 +178,10 @@ window.addEventListener( 'keydown',  ( event ) => {
 
   export function InitListeners () { //jquery listeners
 
-    // if (listenersInitialized) {
-    //   return;
-    // }
+    if (listenersInitialized) {
+      return;
+    }
+    listenersInitialized = true;
 
     $('#modalContent').on('click', '#saveTimeKeysLocalButton', function(e) {
       console.log("tryna save timekey to local!");

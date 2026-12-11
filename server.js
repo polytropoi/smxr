@@ -5586,7 +5586,7 @@ app.post('/add_scene_mods/:s_id', requiredAuthentication, admin, function (req, 
                     // console.log("TRYNA ADD SCENE MODS mods " + JSON.stringify(req.body));
                     const query = {"short_id": req.params.s_id};
                     const scene = await RunDataQuery("scenes", "findOne", query);
-                    if (!scene.sceneTags.includes("no mods") && scene.sceneTags.includes("allow mods")) { 
+                    if (!scene.sceneTags.includes("no mods")) { 
                         let scenequery = {};
                         let newFiles = []; 
                         let updatedSceneLocations = [];

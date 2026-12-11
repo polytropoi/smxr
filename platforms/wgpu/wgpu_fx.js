@@ -312,7 +312,12 @@ export function CreateSprites (count, size, scale, animation) {
         const currentFrame = time.mul(speed); 
 
         const animatedUV = spritesheetUV(spriteGrid, uv(), currentFrame); //nice
-        const tintColor = color(settings.sceneColor1Alt);
+        
+        let lightcolor = "yellow";
+        if (settings.sceneColor1Alt && settings.sceneColor1Alt != "#000000") {
+            lightcolor = settings.sceneColor1Alt;
+        }
+        let tintColor = color(lightcolor);
         material.colorNode = texture(spriteTexture, animatedUV).mul(tintColor);
         // material.alpha = texture(spriteTexture.a, animatedUV);
        

@@ -260,7 +260,7 @@ export function InitConnect() {
          let modelDataEl = document.getElementById('sceneModels');
          if (modelDataEl) {
             let modelsData = modelDataEl.getAttribute('data-models');
-            console.log("sceneModels data " + modelsData );
+            // console.log("sceneModels data " + modelsData );
             sceneModels = JSON.parse(atob(modelsData)); //convert from base64
             // console.log("sceneModels " + JSON.stringify(sceneModels));
             for (let i = 0; i < sceneModels.length; i++) {
@@ -268,7 +268,7 @@ export function InitConnect() {
                   attributions.push("Name: " + sceneModels[i].name + " - Type: " + sceneModels[i].item_type + " - Source: " + sceneModels[i].sourceText);
                }
             }
-            console.log("sceneModels " + JSON.stringify(sceneModels));
+            console.log("sceneModels " + sceneModels.length);
          }   
       }
       // InitIDB();
@@ -657,7 +657,10 @@ export function SendAdminMessage() {
 
 export function SaveModsToCloud() { //Save button on location modal, writes local mods upstairs..
 
+
+   console.log("tryna SaveModsTOCLoud " + JSON.stringify(userData) + " busy " + busy);
    if (userData.sceneOwner != null && !busy) {
+      
       busy = true;
       let mods = {};
       mods.shortID = room;
@@ -669,7 +672,7 @@ export function SaveModsToCloud() { //Save button on location modal, writes loca
       for (let key in mods.localFiles) {
          if (localData.localFiles[key].data) {
             mods.localFiles[key].data = arrayBufferToBase64(localData.localFiles[key].data); //might need to async...
-         }
+         }  
             
       }
       

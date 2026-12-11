@@ -106,6 +106,7 @@ export function ClearLocalSceneData() {
 }
 
 export function SendLocationEvent(eventType, filename, filetype, position) {
+   console.log("sending location event!");
    location_event.details = {};
    location_event.details.eventType = eventType;
    location_event.details.filename = filename;

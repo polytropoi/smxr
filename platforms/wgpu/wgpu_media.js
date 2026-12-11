@@ -58,6 +58,7 @@ eventEl.addEventListener('sequence-event', SequenceEvent);
 eventEl.addEventListener('timed-event', onTimedEvent);
 
 export function onTimedEvent (event) {
+    event.stopPropagation();
     console.log("received timed event " + JSON.stringify(event.details));
     if (event.details.keytype == "Beat") {
         beatables.forEach(element => {
@@ -74,6 +75,7 @@ export function onTimedEvent (event) {
 }
 
 export function SequenceEvent (event) {
+    event.stopPropagation();
     console.log("sequenceEvent " + JSON.stringify(event.details));
     const type = event.details;
     switch (type) {

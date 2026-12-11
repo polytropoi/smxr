@@ -40,6 +40,7 @@ import { PsychNoiseMaterial } from './wgpu_fx.js';
 // export let localData = {};
 
 const eventEl = document.getElementById("eventEl");
+eventEl.addEventListener('location-event', LocationEvent);
 
 export const footerTextEl = document.getElementById("footer-text");
 
@@ -156,7 +157,9 @@ export function createDefaultNavmesh(locData) {
            groundObjex.push(navmesh);
 }
 
-export async function LocationEvent (event) {
+export function LocationEvent (event) {
+    // event.stopPropagation();
+    event.stopImmediatePropagation();
     console.log("location event! " + JSON.stringify(event.details));
     if (event.details.eventType == "new") {
         let newPosition = new THREE.Vector3();
@@ -465,7 +468,7 @@ export async function InitLocations() {
 
                 await InitSystems();
                 // LoadLocalMods();
-                eventEl.addEventListener('location-event', LocationEvent);
+               
                 
                 allSceneObjex = [...groundObjex, ...activeObjex];
                 
@@ -473,6 +476,7 @@ export async function InitLocations() {
         })();
         
     }
+
 } //end InitLocaitons
 
 function getObjectsByPartialName(parent, partialName) {
