@@ -85,8 +85,10 @@ export function ActionSwitch (event) { //input from simple html popups
 }
 
 export async function SetPlayerRigidbody() {
-    playerRigidbody = await getPlayerBody(player); 
-    kinematicBodies.push(playerRigidbody);
+    if (settings && settings.sceneTags.includes("player rigidbody")) {
+        playerRigidbody = await getPlayerBody(player); 
+        kinematicBodies.push(playerRigidbody);
+    }
 }
 
 export function ReturnObjectData (objectID) { //not the instance ID, but original mongoID of the object, to get the prototype

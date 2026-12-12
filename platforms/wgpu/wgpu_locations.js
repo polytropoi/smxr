@@ -226,16 +226,18 @@ export function LocationEvent (event) {
            
             if (poiIndex < pointsOfInterest.length) {
                 console.log("tryna GoToNext location " + poiIndex + " of " + pointsOfInterest.length + " = " + JSON.stringify(pointsOfInterest[poiIndex]));
-                player.position.set(pointsOfInterest[poiIndex].x, pointsOfInterest[poiIndex].y, pointsOfInterest[poiIndex].z);
                 player.updateMatrixWorld();
+                player.position.set(pointsOfInterest[poiIndex].x, pointsOfInterest[poiIndex].y, pointsOfInterest[poiIndex].z);
+                
                  poiIndex++;
                 // footerTextEl.innerHTML = pointsOfInterest[poiIndex].name;
                 
             } else {
                 poiIndex = 0;
                 console.log("tryna GoToNext location " + poiIndex + " of " + pointsOfInterest.length + " = " + JSON.stringify(pointsOfInterest[poiIndex]));
-                player.position.set(pointsOfInterest[poiIndex].x, pointsOfInterest[poiIndex].y, pointsOfInterest[poiIndex].z);
                 player.updateMatrixWorld();
+                player.position.set(pointsOfInterest[poiIndex].x, pointsOfInterest[poiIndex].y, pointsOfInterest[poiIndex].z);
+
                 poiIndex++;
                 // footerTextEl.innerHTML = pointsOfInterest[poiIndex].name;
             }
@@ -344,6 +346,7 @@ export async function InitLocations() {
                                             console.log("model loaded " + modelsData[m]._id + " tryna set pos at " + locationData[i].x + " " + locationData[i].y + " " + locationData[i].z);
                                             model.userData = {};
                                             model.userData.locationData = locationData[i];
+                                            const animations = modelData.animations;
                                             if (locationData[i].locationTags && locationData[i].locationTags.includes("hide") ) {
                                             
                                                 locationData[i].isHidden = true;
@@ -367,7 +370,40 @@ export async function InitLocations() {
                                                 // console.log("tryna set player " + model.name);
                                                 activeObjex.push(model);
                                                 InitLocationModelVideo(model, locationData[i]);
-                                            }                                      
+                                            }
+                                            if (locationData[i].markerType == "character") {
+                                                activeObjex.push(model);
+                                                 
+                                                const geometry = new THREE.CapsuleGeometry( .25, .5, 4, 8, 1 );
+                                                const material = new THREE.MeshBasicMaterial( { color: 0x00ff00, wireframe: true } );
+                                                const physicsColliderMesh = new THREE.Mesh( geometry, material );
+                                                model.add(physicsColliderMesh);
+                                               
+                                                // const xscale = locationData[i].xscale ? parseFloat(locationData[i].xscale) : 1;
+                                                // const yscale = locationData[i].yscale ? parseFloat(locationData[i].yscale) : 1;
+                                                // const zscale = locationData[i].zscale ? parseFloat(locationData[i].zscale) : 1;
+                                                const random = clamp(Math.random() * 2, .75, 1.25);
+                                                console.log("gotsa character model, not object " + locationData[i].name );
+                                              
+                                                model.position.set(locationData[i].x, locationData[i].y, locationData[i].z);
+                                                // model.scale.set(xscale * random, yscale * random, zscale * random);
+                                                physicsColliderMesh.layers.enable(0);
+                                                if (showDebug) {
+                                                    physicsColliderMesh.visible = true;
+                                                } else {
+                                                    physicsColliderMesh.visible = false;
+                                                }
+                                                physicsColliderMesh.userData.locationData = locationData[i];
+                                                
+                                                model.userData.isNavAgent = true;
+                                                // parent.name = "navagent";
+                                               
+
+                                                await CreateNPCAgent(false, model, animations, 0, locationData[i], null, null,1, false);
+                                                // kinematicAgentMeshes.push(physicsColliderMesh); //load later after settledown
+                                                
+                                            }                       
+
                                         }
 
                                         break; //only match one model per location!?
@@ -585,13 +621,13 @@ export async function LoadLocationObjex() { // wait to load these, might need na
                 await navmesh != null;
                 await pathfinding != null;
 
+                  const geometry = new THREE.CapsuleGeometry( .25, .5, 4, 8, 1 );
+                const material = new THREE.MeshBasicMaterial( { color: 0x00ff00, wireframe: true } );
                 animationData[locationData[i].timestamp] = animations;
 
                 for (let z = 0; z < count; z++) {
                     console.log("tryna clone a character mesh " + z);
-                    // scene.add(model);
-                    // AssignModelToAgent(model);
-                    // agentModels.push(model);
+                   
                     let clonedModel;
                     if (animations && animations.length) {
                         clonedModel = SkeletonUtils.clone(model); // normal clone/copy doesn't work
@@ -608,14 +644,7 @@ export async function LoadLocationObjex() { // wait to load these, might need na
                     
                     clonedModel.userData.locationData = locationObjex[i].locationData;
                     clonedModel.userData.objectData = locationObjex[i].objectData;
-
-                    // clonedModel.userData.name = sceneObjectID;
                     clonedModel.userData.sceneObjectID = sceneObjectID;
-
-                    // activeObjex.push(clonedModel);
-                    
-                    
-                    // npcKinematicBodies.push(body);
 
                     clonedModel.traverse(function (child) { 
                         if (child.isMesh) {
@@ -626,13 +655,10 @@ export async function LoadLocationObjex() { // wait to load these, might need na
                             child.userData.sceneObjectID = sceneObjectID;
                                child.castShadow = true;
                             child.receiveShadow = true;
-                            // child.envMapIntensity = 1;
-                            // child.bindMode = "detached";
                         }
                     });
 
-                    const geometry = new THREE.CapsuleGeometry( .25, .5, 4, 8, 1 );
-                    const material = new THREE.MeshBasicMaterial( { color: 0x00ff00, wireframe: true } );
+                  
                     const physicsColliderMesh = new THREE.Mesh( geometry, material );
                     clonedModel.add(physicsColliderMesh);
                     // const parent = new THREE.Mesh( geometry, material );
@@ -702,15 +728,15 @@ export async function LoadLocationObjex() { // wait to load these, might need na
 
                         //initial clone positions
                         const randomPoint = randomNavmeshPoint();
-                        // if (randomPoint) {
+                        if (randomPoint) {
                             randomX = randomPoint.x;
                             randomY = randomPoint.y;
                             randomZ = randomPoint.z;
-                        // } else { //navmesh is absent or not ready
-                        //     randomX = (Math.random() - 0.5) * 100;
-                        //     randomZ = (Math.random() - 0.5) * 100;
-                        //     randomY = .5;
-                        // }
+                        } else { //navmesh is absent or not ready
+                            randomX = (Math.random() - 0.5) * 100;
+                            randomZ = (Math.random() - 0.5) * 100;
+                            randomY = .5;
+                        }
                        
                         clonedObject.scale.set(1,1,1);
                         clonedObject.position.set(randomX,randomY,randomZ);
@@ -1281,7 +1307,7 @@ async function CreateDefaultLocationMarker(locationData) { //use default model o
         
         case "placeholder":
 
-        pointsOfInterest.push(locationData);
+        // pointsOfInterest.push(locationData);
 
         if (locationData.modelID &&locationData.modelID.includes("primitive")) {
             model = await LoadLocationModel(null, locationData, true);
@@ -1392,7 +1418,7 @@ async function CreateDefaultLocationMarker(locationData) { //use default model o
         }
         break;
 
-        case "video":
+        case "character":
 
         if (locationData.modelID && locationData.modelID.includes("primitive")) {
             model = await LoadLocationModel(null, locationData, true);
@@ -1410,7 +1436,7 @@ async function CreateDefaultLocationMarker(locationData) { //use default model o
         }
         break;
 
-        case "character":
+        case "video":
 
         if (locationData.modelID && locationData.modelID.includes("primitive")) {
             model = await LoadLocationModel(null, locationData, true);

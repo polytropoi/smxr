@@ -117,9 +117,9 @@ import { sceneExtent } from './wgpu_environment.js';
     }
 
 
-    export async function CreateNPCAgent (isInstanced, model, animations, index, locationData, objectData, sceneObjectID, scale) { //hrm, not yet...
+    export async function CreateNPCAgent (isInstanced, model, animations, index, locationData, objectData, sceneObjectID, scale, readyToNav) { //hrm, not yet...
 
-        console.log("tryna CreateNPCAgent isInstanced " + isInstanced + " locData name " + locationData.name);
+        console.log("tryna CreateNPCAgent isInstanced " + isInstanced + " locData name " + locationData.name +" with animations "+ animations +" model " + model);
         if (!model) {
 
             if (!pathfinding) {
@@ -145,6 +145,9 @@ import { sceneExtent } from './wgpu_environment.js';
         }
 
 
+        if (readyToNav != false) {
+            readyToNav = true;
+        }
      
         
         const name = locationData.name;
@@ -180,7 +183,7 @@ import { sceneExtent } from './wgpu_environment.js';
             sceneObjectID: sceneObjectID,
             nodeRadius: 0.1,
             speed: agentSpeed,
-            readyToNav: true,
+            readyToNav: readyToNav,
             // app: this,
             name: name,
             npc: true,
@@ -344,6 +347,7 @@ import { sceneExtent } from './wgpu_environment.js';
     } 
     const lerp = (start, end, amt) => (1 - amt) * start + amt * end;
 
+    //////////////////////////// main navagent class, also controls anim state (hrm)
     class NavAgent{
         constructor(options){
             const fps = options.fps || 30; //default fps
@@ -534,9 +538,14 @@ import { sceneExtent } from './wgpu_environment.js';
         // }
         
         if (this.pathfinder===undefined) {
-            // console.log("no pathfinder!");
+            console.log("no pathfinder!");
             // this.calculatedPath = [ pt.clone() ];
             // this.setTargetDirection();
+            if (pathfinding){
+                this.pathfinder = pathfinding;
+                this.ZONE = ZONE;
+                // this.navMeshGroup = this.pathfinder.getGroup(this.ZONE, player.position);	
+            }
             return;
         }
             // if (!this.readyToNav) {
@@ -562,10 +571,13 @@ import { sceneExtent } from './wgpu_environment.js';
             if (this.calculatedPath && this.calculatedPath.length) {
 
                 // this.isPaused = false;
-                const randomIndex = Math.floor(Math.random() * this.walkAnims.length);
-                // console.log(this.name + " tryna get walk animation " + this.walkAnims[randomIndex]);
-                this.action = this.walkAnims[randomIndex];
+                console.log("this many walkanims " + this.walkAnims.length);
+                if (this.walkAnims.length) {
+                    const randomIndex = Math.floor(Math.random() * this.walkAnims.length);
+                    console.log(this.name + " tryna get walk animation " + this.walkAnims[randomIndex]);
 
+                    this.action = this.walkAnims[randomIndex];
+                }
                 this.setTargetDirection();
                 // if (this.name == "player") {
                 //     console.log("tryna walk with new path");
@@ -576,8 +588,10 @@ import { sceneExtent } from './wgpu_environment.js';
                 // }
             } else {
 
-                const closestNode = pathfinding.getClosestNode(this.object.position, ZONE, this.navMeshGroup);
+                const closestNode = this.pathfinder.getClosestNode(this.object.position, ZONE, this.navMeshGroup);
                 const snappedStart = closestNode.centroid; 
+
+                console.log("startpos " + JSON.stringify(snappedStart));
 
                 this.object.position.set(snappedStart.x, snappedStart.y, snappedStart.z);
                 if (this.name == "player") {    
