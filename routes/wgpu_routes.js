@@ -994,6 +994,9 @@ wgpu_router.get('/:_id', function (req, res) {
                     "<div id=\x22transport_rewind_button\x22 class=\x22rewind_button\x22 style=\x22color: rgba(255, 255, 255, 0.75); float: right; margin: 5px 5px;\x22 ><i class=\x22fas fa-backward fa-2x\x22></i></div>"+
                     "<div id=\x22transport_previous_button\x22 class=\x22previous_button\x22 style=\x22color: rgba(255, 255, 255, 0.75); float: right; margin: 5px 5px;\x22><i class=\x22fas fa-step-backward fa-2x\x22></i></div>"+
                     "<div id=\x22transportStats\x22 style=\x22color: rgba(255, 255, 255, 0.75); float: right; margin: 5px 5px; text-align: left\x22></div></div>";                                
+                } else {
+                    // transportButtons = "<div class=\x22transport_buttons\x22>"+
+                    // "<div id=\x22transportStats\x22 style=\x22color: rgba(255, 255, 255, 0.75); float: right; margin: 5px 5px; text-align: left\x22></div><div>";
                 }
                 dialogButton = "<div id=\x22threedialog_button\x22><i class=\x22three_dialog_button fas fa-info-circle fa-2x\x22></i></div>";
                

@@ -9,9 +9,11 @@ import { settings } from '../../../connect/settings.js';
 
 import { scene } from './wgpu_main.mjs';
 
-import { sceneTextController, convertGltfToNodeMaterial, beatables, Beatable } from './wgpu_media.js';
+import { sceneTextController, convertGltfToNodeMaterial, beatables } from './wgpu_media.js';
 
 // import { surface } from './three_locations.js';
+
+import { Beatable } from './wgpu_anims.js';
 
 import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
 import { locationData, activeObjex, navmesh } from './wgpu_locations.js';

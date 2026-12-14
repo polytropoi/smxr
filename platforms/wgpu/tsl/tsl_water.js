@@ -67,8 +67,12 @@ export class Water2 {
 
 export class Water1 { //uses watermesh
     constructor() {
-        console.log("making water 2 at level " + settings.sceneWater.level);
-        const waterGeometry = new THREE.PlaneGeometry( 500, 500 );
+        let size = 256;
+        if (settings && settings.sceneSkyRadius) {
+            size = settings.sceneSkyRadius;
+        }
+        console.log("making water 1 at level " + settings.sceneWater.level);
+        const waterGeometry = new THREE.PlaneGeometry( size,size,size/4,size/4 );
         // const waterGeometry = new THREE.CircleGeometry( 250, 64 )
         const loader = new THREE.TextureLoader();
         const waterNormals = loader.load( '../../main/images/waternormals.jpg' );
@@ -77,14 +81,14 @@ export class Water1 { //uses watermesh
         const water = new WaterMesh(
             waterGeometry,
             {
-                alpha: .25,
+                alpha: .75,
                 // size: 30,
                 waterNormals: waterNormals,
                 sunDirection: new THREE.Vector3(),
-                // sunColor: settings.sceneColor1,
-                // waterColor: settings.sceneColor2,
-                sunColor: 0xffffff,
-                waterColor: 0x001e0f,
+                sunColor: settings.sceneColor1Alt,
+                waterColor: settings.sceneColor2Alt,
+                // sunColor: 0xffffff,
+                // waterColor: 0x001e0f,
                 distortionScale: 2
             }
         );

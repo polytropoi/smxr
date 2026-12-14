@@ -8,11 +8,16 @@ import { settings } from '../../../connect/settings.js';
 
 import {SceneObject, sceneObjects} from './wgpu_actions.js';
 
-import {Beatable, getWebcamVideo, ScenePicture, triggerAudioController} from './wgpu_media.js';
+import {Animations} from './wgpu_anims.js';
+
+import {getWebcamVideo, ScenePicture, triggerAudioController} from './wgpu_media.js';
+
+import { Beatable } from './wgpu_anims.js';
 
 import { SetSceneLocations, userData, localData } from '../../../connect/connect.js';
 
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
 // import { GLTFLoader } from '/node_modules/three/addons/loaders/GLTFLoader.js';
 // import { GLTFLoader } from 'three/addons';
 
@@ -227,8 +232,9 @@ export function LocationEvent (event) {
             if (poiIndex < pointsOfInterest.length) {
                 console.log("tryna GoToNext location " + poiIndex + " of " + pointsOfInterest.length + " = " + JSON.stringify(pointsOfInterest[poiIndex]));
                 player.updateMatrixWorld();
+                Ani
                 player.position.set(pointsOfInterest[poiIndex].x, pointsOfInterest[poiIndex].y, pointsOfInterest[poiIndex].z);
-                
+                Animation
                  poiIndex++;
                 // footerTextEl.innerHTML = pointsOfInterest[poiIndex].name;
                 

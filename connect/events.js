@@ -354,7 +354,7 @@ function LoopTimedEvent(keyType, duration, keydata, keytags) {
          console.log("tryna displatch looped timed_event " + keyType);
          const details = {};
          
-         details.keytype = keyType;
+         details.keytype = keyType; //umm, should just pass in the original timedeventkey?
          details.keyduration = duration;
          details.keydata = keydata;
          details.keytags = keytags;
