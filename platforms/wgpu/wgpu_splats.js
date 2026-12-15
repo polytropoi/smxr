@@ -56,8 +56,13 @@ export async function InitSplats () {
                 // splat.scale.set(xscale, yscale * modFlip, zscale);
                 splat.scale.set(xscale, yscale, zscale);
                 scene.add(splat);
+                
                 splat.userData.name = "SPLAT";
-                // activeObjex.push(splat);
+
+                if (splatObjex[i].locationData.locationTags && splatObjex[i].locationData.locationTags.includes("active")) {
+                    activeObjex.push(splat);
+                }
+                
         // scene.add( splat );
 
         }

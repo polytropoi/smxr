@@ -182,6 +182,19 @@ function SetInputMode () {
       
 }
 
+function TransformControlsChange(event) { //hrm, dunno
+    let objWorldPosition = new THREE.Vector3();
+     let obj = event.target.object;
+        // console.log(event.value);
+        if (obj.parent && !obj.parent.isScene) {
+            console.log("gotsa parent " + obj.parent.name);
+            // obj = obj.parent;
+        } 
+            //  const position = obj.position;
+        obj.getWorldPosition(objWorldPosition);
+        console.log(`Transform Control Current Position -> X: ${objWorldPosition.x}, Y: ${objWorldPosition.y}, Z: ${objWorldPosition.z}`);
+}
+
 function InitTransformControls () {
     let objWorldPosition = new THREE.Vector3();
     let objWorldQuaternion = new THREE.Quaternion();
@@ -190,25 +203,22 @@ function InitTransformControls () {
     transformControl = new TransformControls(camera, renderer.domElement);
     scene.add(transformControl.getHelper());
 
-    transformControl.addEventListener('objectChange', (event) => {
-        // const obj = transformControl.object;
-        // obj.getWorldPosition(objWorldPosition);
+    transformControl.addEventListener('objectChange', (event) => { //they say don't update in the event listener, but...
         // console.log(obj.userData.locationData.name + ' New position: ' + JSON.stringify(obj.position) + " vs " + JSON.stringify(objWorldPosition) );
-        // obj.userData.locationData.x = objWorldPosition.x;
-        // obj.userData.locationData.y = objWorldPosition.y;
-        // obj.userData.locationData.z = objWorldPosition.z;
 
         let obj = event.target.object;
         // console.log(event.value);
-            if (obj.parent && !obj.parent.isScene) {
-                console.log("gotsa parent " + obj.parent.name);
-                // obj = obj.parent;
-            } 
+        if (obj.parent && !obj.parent.isScene) {
+            console.log("gotsa parent " + obj.parent.name);
+            // obj = obj.parent;
+        } 
         //  const position = obj.position;
-                    obj.getWorldPosition(objWorldPosition);
-    console.log(`Current Position -> X: ${objWorldPosition.x}, Y: ${objWorldPosition.y}, Z: ${objWorldPosition.z}`);
-
-
+        obj.getWorldPosition(objWorldPosition);
+        obj.getWorldQuaternion(objWorldQuaternion); 
+        obj.getWorldScale(objWorldScale);
+        objWorldRotationEuler.setFromQuaternion(objWorldQuaternion);
+        console.log("rotation euler " + JSON.stringify(objWorldRotationEuler));
+       
     });
 
     transformControl.addEventListener('dragging-changed', (event) => {
@@ -216,8 +226,9 @@ function InitTransformControls () {
         // console.log(JSON.stringify(localData));
         if (!event.value) { //drag is done
 
-             const position = event.target.object.position;
-            console.log(`Current Position -> X: ${position.x}, Y: ${position.y}, Z: ${position.z}`);
+            //  const position = event.target.object.position;
+            //  const rotation = event.target.object.rotation;
+            // console.log(`Current Position -> X: ${rotation.x}, Y: ${rotation.y}, Z: ${rotation.z}`);
             let obj = transformControl.object;
             if (obj.parent && !obj.parent.isScene) {
                 obj = obj.parent;
@@ -225,7 +236,8 @@ function InitTransformControls () {
             // obj.getWorldPosition(objWorldPosition);
             obj.getWorldQuaternion(objWorldQuaternion); 
             obj.getWorldScale(objWorldScale);
-            objWorldRotationEuler.setFromQuaternion(objWorldQuaternion);
+            // objWorldRotationEuler.setFromQuaternion(objWorldQuaternion);
+
 
 
             if (!objWorldPosition) {
@@ -241,6 +253,10 @@ function InitTransformControls () {
             obj.userData.locationData.yrot = objWorldRotationEuler.y;
             obj.userData.locationData.zrot = objWorldRotationEuler.z;
 
+            obj.userData.locationData.xrot = obj.rotation.x;
+            obj.userData.locationData.yrot = obj.rotation.y;
+            obj.userData.locationData.zrot = obj.rotation.z;
+
 
             obj.userData.locationData.xscale = objWorldScale.x;
             obj.userData.locationData.yscale = objWorldScale.y;
@@ -250,7 +266,7 @@ function InitTransformControls () {
             for (let i = 0; i < localData.locations.length; i++) {
                 console.log(localData.locations[i].timestamp + "vs" + obj.userData.locationData.timestamp);
                 if (localData.locations[i].timestamp == obj.userData.locationData.timestamp) {
-                    console.log("GOTSA MATCH ON THE TRANSFORM OBJECT! " + JSON.stringify(obj.userData.locationData) +" to "+ JSON.stringify(objWorldPosition));
+                    console.log("GOTSA MATCH ON THE TRANSFORM OBJECT! " + JSON.stringify(obj.userData.locationData) +" to rotation "+ JSON.stringify(objWorldRotationEuler));
                     localData.locations[i].x = objWorldPosition.x;
                     localData.locations[i].y = objWorldPosition.y;
                     localData.locations[i].z = objWorldPosition.z;
@@ -258,6 +274,11 @@ function InitTransformControls () {
                     localData.locations[i].eulerx = objWorldRotationEuler.x;
                     localData.locations[i].eulery = objWorldRotationEuler.y;
                     localData.locations[i].eulerz = objWorldRotationEuler.z;
+
+
+                    // localData.locations[i].eulerx = obj.rotation.x;
+                    // localData.locations[i].eulery = obj.rotation.y;
+                    // localData.locations[i].eulerz = obj.rotation.z;
 
                     localData.locations[i].xscale = objWorldScale.x;
                     localData.locations[i].yscale = objWorldScale.y;
@@ -541,7 +562,7 @@ export function SetControls(cameraMode, cameraFOV) {
         pointerGizmo.up.set(0, 1, 0);
         scene.add(pointerGizmo);
 
-        if (allowMods) {
+        if (allowMods && !transformControl) {
             transformControl = new TransformControls(camera, renderer.domElement);
             scene.add(transformControl.getHelper());
         }
@@ -1079,8 +1100,8 @@ async function RaycastHit(type, hit, event) {
             console.log(name + " raycasthit object type " + locationData.markerType + " " + locationData.timestamp + " " + hit.object.name );//.markerType + " desc  " + hit.object.name + " distance " + hit.distance);
                     
 
-            if (locationData.markerType == "trigger") { //hrm, triggers are for geo intersections
-                return;
+            if (locationData.markerType == "trigger") { //hrm, triggers are for geo intersections //but might need modding!
+                // return;
             }
         
             if (objectData) { 
@@ -1494,14 +1515,21 @@ export function onMouseDown(event) { // on threejs object
         // console.log("mouse down on " + event.target.id);
     if (lastRaycastHitObject && lastRaycastHitObject.userData.locationData) {
         if (keyIsDown == "KeyT") {
-            if (!lastRaycastHitObject.userData.isEquipped) {
-                if (lastRaycastHitObject.parent) {
-                    transformControl.attach(lastRaycastHitObject.parent);
-                } else {
-                    transformControl.attach(lastRaycastHitObject);
-                }
-
+            if (transformControl && transformControl.children && !transformControl.children.includes(lastRaycastHitObject)) {
+                
+                console.log("already gotsa transform control for " + lastRaycastHitObject.name);
                 return;
+              
+            } else {
+                  if (!lastRaycastHitObject.userData.isEquipped) {
+                    if (lastRaycastHitObject.parent) {
+                        transformControl.attach(lastRaycastHitObject.parent);
+                    } else {
+                        transformControl.attach(lastRaycastHitObject);
+                    }
+
+                    return;
+                }
             }
         } else if (keyIsDown === "ShiftLeft") {
             if (lastRaycastHitObject.userData.locationData.timestamp) {

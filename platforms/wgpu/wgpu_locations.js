@@ -164,7 +164,7 @@ export function createDefaultNavmesh(locData) {
 
 export function LocationEvent (event) {
     // event.stopPropagation();
-    event.stopImmediatePropagation();
+    // event.stopImmediatePropagation();
     console.log("location event! " + JSON.stringify(event.details));
     if (event.details.eventType == "new") {
         let newPosition = new THREE.Vector3();
@@ -1179,7 +1179,8 @@ async function LoadLocationModel (url, locationData, isActive) {
 
 
                 }
-                if ((isActive || locationData.locationTags.includes("active")) && locationData.markerType != "trigger") {
+                // if ((isActive || locationData.locationTags.includes("active")) && locationData.markerType != "trigger") {
+                if ((isActive || locationData.locationTags.includes("active"))) {
                     activeObjex.push(child);
                 }
 

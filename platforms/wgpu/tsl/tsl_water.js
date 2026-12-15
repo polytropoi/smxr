@@ -81,7 +81,7 @@ export class Water1 { //uses watermesh
         const water = new WaterMesh(
             waterGeometry,
             {
-                alpha: .75,
+                alpha: .5,
                 // size: 30,
                 waterNormals: waterNormals,
                 sunDirection: new THREE.Vector3(),
