@@ -89,7 +89,7 @@ const animatedColor2 = vec3(
 	b2
 );
 
-export let sceneExtent = 100; //modded by sceneSkyRadius
+export let sceneExtent = 200; //modded by sceneSkyRadius
 //for tweaked colors, lerp between
 
 

@@ -2,7 +2,7 @@
 
     import {scene} from './wgl_main.mjs';
 
-    import { navmesh, groundObjex, LoadLocationObjex } from './wgl_locations.js';
+    import { navmesh, groundObjex, LoadLocationObjex, locationData } from './wgl_locations.js';
 
     import { player } from './wgl_controls.js';
     
@@ -41,7 +41,7 @@
 
 
 
-    export async function CreateAgent (agentIndex, pos) {
+    export async function CreateAgent (agentIndex, pos) { //test...
 
         await new Promise(r => setTimeout(r, 0));
         const agentParent = new THREE.Object3D(); //empty
@@ -134,13 +134,15 @@
             object: model,
             isInstanced: isInstanced,
             sceneObjectID: sceneObjectID,
+            locationData: locationData,
             nodeRadius: 0.1,
             speed: agentSpeed,
             readyToNav: true,
             // app: this,
             name: name,
             npc: true,
-            animations: animations
+            animations: animations,
+            startPos: pos
             // yOffset: locationData.y
         };
 
@@ -325,9 +327,15 @@
             this.targetPosition = null;
             if (this.npc) this.dead = false;
             
+            this.startPos = options.startPos;
             this.speed = options.speed;
             // this.app = options.app;
             this.isSelected = false;
+            this.scaleFactor = 1;
+            if (locationData && locationData.yscale) {
+                // const random = 
+                this.scale = locationData.yscale * 1.5 - (locationData.yscale * Math.random())
+            }
             if (pathfinding){
                 this.pathfinder = pathfinding;
                 this.ZONE = ZONE;
@@ -398,6 +406,24 @@
                 console.log("tryna snap to raypos.y " + raypos.y);
                 this.object.position.y = raypos.y;
                 // }
+            }
+            if (this.isInstanced) {
+                const timestamp = this.sceneObjectID.split("_")[0];
+                const instanceIndex = this.sceneObjectID.split("_")[1];
+                const instancedMesh = instancedAgentMeshes[timestamp];
+                if (instancedMesh) {
+                // console.log("tryna move agent with instanceIndex " + instanceIndex);
+                    if (this.startPos) {
+                        instancedPosition.set(this.startPos.x, this.startPos.y, this.startPos.z);
+                    } else {
+                        instancedPosition.set(npc.position.x, npc.position.y, npc.position.z);
+                    }
+                    
+                    instancedQuaternion.set(npc.quaternion.x, npc.quaternion.y, npc.quaternion.z, npc.quaternion.w);
+
+                    instancedMatrix.compose(instancedPosition, instancedQuaternion, new THREE.Vector3(this.scaleFactor, this.scaleFactor, this.scaleFactor));
+                    instancedAgentMeshes[timestamp].setMatrixAt(instanceIndex, instancedMatrix);
+                }
             }
         }
         raycastedPosition() {
@@ -845,7 +871,7 @@
         
         update(dt, currentTime){ //move it!
             const speed = this.speed;
-            const player = this.object; //um, not necessarily...
+            const npc = this.object; //um, not necessarily...
 
             let instancedPosition = new THREE.Vector3();
             let instancedQuaternion = new THREE.Quaternion();
@@ -886,25 +912,25 @@
                                 // }
                             // }
 
-                    const vel = this.targetPosition.clone().sub(player.position);
+                    const vel = this.targetPosition.clone().sub(npc.position);
                     let pathLegComplete = (vel.lengthSq()<0.01);
   
                     if (!pathLegComplete) {
 
                         //Get the distance to the target before moving
-                        const prevDistanceSq = player.position.distanceToSquared(this.targetPosition);
+                        const prevDistanceSq = npc.position.distanceToSquared(this.targetPosition);
                        
                     
                         vel.normalize();
      
                         if (this.quaternion) {
-                            player.quaternion.slerp(this.quaternion, 0.1);
+                            npc.quaternion.slerp(this.quaternion, 0.1);
                         }
 
-                        player.position.add(vel.multiplyScalar(dt * speed));
+                        npc.position.add(vel.multiplyScalar(dt * speed));
                                                     
                         //Get distance after moving, if greater then we've overshot and this leg is complete
-                        const newDistanceSq = player.position.distanceToSquared(this.targetPosition);
+                        const newDistanceSq = npc.position.distanceToSquared(this.targetPosition);
                         //  console.log(newDistanceSq + " vs " + prevDistanceSq );
                         pathLegComplete = (newDistanceSq > prevDistanceSq);
                         this.snapToGround();
@@ -915,9 +941,11 @@
                                     const instancedMesh = instancedAgentMeshes[timestamp];
                                     if (instancedMesh) {
                                     // console.log("tryna move agent with instanceIndex " + instanceIndex);
-                                        instancedPosition.set(player.position.x, player.position.y, player.position.z);
-                                        instancedQuaternion.set(player.quaternion.x, player.quaternion.y, player.quaternion.z, player.quaternion.w);
-                                        instancedMatrix.compose(instancedPosition, instancedQuaternion, new THREE.Vector3(1, 1, 1));
+                               
+                                        instancedPosition.set(npc.position.x, npc.position.y, npc.position.z);
+                                        instancedQuaternion.set(npc.quaternion.x, npc.quaternion.y, npc.quaternion.z, npc.quaternion.w);
+
+                                        instancedMatrix.compose(instancedPosition, instancedQuaternion, new THREE.Vector3(this.scaleFactor, this.scaleFactor, this.scaleFactor));
                                         instancedAgentMeshes[timestamp].setMatrixAt(instanceIndex, instancedMatrix);
                                     }
                                 }

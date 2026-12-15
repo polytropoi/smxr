@@ -229,7 +229,7 @@ export async function InstanceOnSurface (model, count, scaleFactor, yMod, shader
         }
         scaleFactor = locData.yscale;
 
-        console.log("gotsa SURFACE for " + model.name + " count " + count);
+        console.log("gotsa SURFACE for " + locData.name + " count " + count);
 
         let sampleGeometry, sampleMaterial;
             let sampleGeos = [];
@@ -304,7 +304,7 @@ export async function InstanceOnSurface (model, count, scaleFactor, yMod, shader
             }
         }
 
-        console.log("child count for " + model.name + " : " + sampleGeos.length + " ymod" + yMod);
+        console.log("child count for " + locData.name + " : " + sampleGeos.length + " ymod" + yMod);
         for (let c = 0; c < sampleGeos.length; c++) {
             const instancedMesh = new THREE.InstancedMesh(sampleGeos[c], sampleMats[c], count);
             instancedMesh.castShadow = true;
@@ -337,13 +337,16 @@ export async function InstanceOnSurface (model, count, scaleFactor, yMod, shader
                 // locData.y = -1;
 
                 // dummy.position.set(position.x, position.y, position.z);
+
                 dummy.position.set(position.x, position.z + locData.y, position.y); //fsr the primitive plane returns x,y values with z as zero //bc its 2d! need to test for other geos
+                console.log("primitive surface position " + JSON.stringify(dummy.position) );
             } else { //i.e. 'buffer'
                 if (position.y < waterLevel)  {
                     position.y = -100;       
                 }
                 const ypos = (parseFloat(position.y) + parseFloat(locData.y));
                 dummy.position.set(position.x, ypos, position.z);
+                 console.log("buffer surface position " + JSON.stringify(dummy.position) );
             }
         
             if (locData.locationTags && locData.locationTags.includes("no scale")) {
@@ -368,19 +371,7 @@ export async function InstanceOnSurface (model, count, scaleFactor, yMod, shader
                 dummy.position.set(position.x, -1000, position.z);
             }
 
-            if (locData.markerType == "character") {
-                // const placeholder = new THREE.Object3D();
-                const sceneObjectID = locData.timestamp + "_" + i;
-                const animations = [];
-                // const z = 1;
-                // await navmesh != null;
-                // await pathfinding != null;
-                // if (navmesh && pathfinding) {
-                    console.log("tryna instance a navagent...");
-                    await CreateNPCAgent(true, null, animations, i.toString(), locData, locData.objectData, sceneObjectID, scale);
-                
-                // }
-            }
+           
             dummy.updateMatrix(); // Update matrix based on position/rotation
             for (let m = 0; m < instancedMeshes.length; m++) {
                 
@@ -401,6 +392,22 @@ export async function InstanceOnSurface (model, count, scaleFactor, yMod, shader
                     instancedMeshes[m].setMatrixAt(i, dummy.matrix);
                      instancedMeshes[m].instanceMatrix.needsUpdate = true;
                 }
+            }
+
+             if (locData.markerType == "character") {
+                // const placeholder = new THREE.Object3D();
+                const sceneObjectID = locData.timestamp + "_" + i;
+                const animations = [];
+
+                
+                // const z = 1;
+                // await navmesh != null;
+                // await pathfinding != null;
+                // if (navmesh && pathfinding) {
+                    console.log("tryna surface instance a navagent...");
+                    await CreateNPCAgent(true, null, animations, i.toString(), locData, locData.objectData, sceneObjectID, scale, true);
+                
+                // }
             }
 
         }

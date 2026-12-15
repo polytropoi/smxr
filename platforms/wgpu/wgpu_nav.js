@@ -133,11 +133,14 @@ import { sceneExtent } from './wgpu_environment.js';
             if (!scale) {
                 scale = 1;
             } 
+
             const colliderScale = scale * .5;
             const geo = new THREE.CapsuleGeometry(.5,1,4,4,4);
             const mat = new THREE.MeshBasicMaterial({wireframe: true, color: 'red'});
             model = new THREE.Mesh(geo, mat);
             model.scale.set(colliderScale, colliderScale, colliderScale);
+            const pos = randomNavmeshPoint();
+            model.position.set(pos.x,pos.y,pos.z);
             scene.add(model);
             if (settings && settings.sceneTags && !settings.sceneTags.includes("debug")) {
                 model.visible = false;
@@ -152,6 +155,8 @@ import { sceneExtent } from './wgpu_environment.js';
         
         const name = locationData.name;
         
+        const pos = randomNavmeshPoint();
+        
         // const pos = randomNavmeshPoint();
         // if (!pos) {
         //     pos = {x: }
@@ -162,8 +167,8 @@ import { sceneExtent } from './wgpu_environment.js';
         model.userData.objectData = objectData;
         if (isInstanced) {
             // model
-            console.log("adding kinematicAgentMesh...");
-            kinematicAgentMeshes.push(model);
+            console.log("adding kinematicAgentMesh..." + model) ;
+            // kinematicAgentMeshes.push(model);
         }
         let agentSpeed = 1;
         // console.log("NPC objectData " + JSON.stringify(objectData))
@@ -179,6 +184,7 @@ import { sceneExtent } from './wgpu_environment.js';
         const options = {
             object: model,
             isInstanced: isInstanced,
+            instanceIndex: index,
             scale: scale, //instances may ranomize scale
             sceneObjectID: sceneObjectID,
             nodeRadius: 0.1,
@@ -189,7 +195,8 @@ import { sceneExtent } from './wgpu_environment.js';
             npc: true,
             animations: animations,
             snapToGround: snapToGround,
-            yOffset: locationData.y
+            yOffset: locationData.y,
+            startPos: pos
         };
 
         const npc = new NavAgent( options );
@@ -335,9 +342,9 @@ import { sceneExtent } from './wgpu_environment.js';
 
     export function randomNavmeshPoint () {
         if (pathfinding) {
-            const randomNode = pathfinding.getRandomNode(ZONE, groupID, new THREE.Vector3(0,0,0), sceneExtent);
+            const randomNode = pathfinding.getRandomNode(ZONE, groupID, new THREE.Vector3(0,0,0), 500);
 
-            console.log("random navmesh position " + JSON.stringify(randomNode));
+            console.log("random navmesh position " + JSON.stringify(randomNode) + " sceneExtent " + sceneExtent );
             // randomNode 
             return randomNode;
         } else {
@@ -414,6 +421,7 @@ import { sceneExtent } from './wgpu_environment.js';
             
             this.playerNavMode = false;
 
+            this.startPos = options.startPos;
 
             // const clock = new THREE.Clock();
             this.duration = .1; // animation duration in seconds
@@ -466,6 +474,31 @@ import { sceneExtent } from './wgpu_environment.js';
             this.object.userData.NavAgentInstance = this; // add this kinda class object instance to the userdata, to enable fetching instance from e.g. raycast
             this.downcaster = new THREE.Raycaster(new THREE.Vector3(), new THREE.Vector3(0, - 1, 0), 0, 50);
 
+            
+
+            
+             if (this.isInstanced) {
+                this.startPos = randomNavmeshPoint();
+                let instancedPosition = new THREE.Vector3();
+                            let instancedQuaternion = new THREE.Quaternion();
+                            let instancedMatrix = new THREE.Matrix4();
+                const timestamp = this.sceneObjectID.split("_")[0];
+                const instanceIndex = this.sceneObjectID.split("_")[1];
+                const instancedMesh = instancedAgentMeshes[timestamp];
+                if (instancedMesh) {
+                    // if (this.startPos) {
+                        instancedPosition.set(this.startPos.x, this.startPos.y, this.startPos.z);
+                    // } else {
+                    //     instancedPosition.set(this.object.position.x, this.object.position.y, this.object.position.z);
+                    // }
+                    instancedQuaternion.set(this.object.quaternion.x, this.object.quaternion.y, this.object.quaternion.z, this.object.quaternion.w);
+                    instancedMatrix.compose(instancedPosition, instancedQuaternion, new THREE.Vector3(this.scale, this.scale, this.scale));
+                    // console.log("instancedMatrix position " + instancedPosition + " scale " + this.scale );
+                    instancedAgentMeshes[timestamp].setMatrixAt(instanceIndex, instancedMatrix);
+                    instancedAgentMeshes[timestamp].instanceMatrix.needsUpdate = true;
+                    
+                }
+            }
             this.snapToGround();
         }
 
@@ -571,7 +604,7 @@ import { sceneExtent } from './wgpu_environment.js';
             if (this.calculatedPath && this.calculatedPath.length) {
 
                 // this.isPaused = false;
-                console.log("this many walkanims " + this.walkAnims.length);
+                // console.log("this many walkanims " + this.walkAnims.length);
                 if (this.walkAnims.length) {
                     const randomIndex = Math.floor(Math.random() * this.walkAnims.length);
                     console.log(this.name + " tryna get walk animation " + this.walkAnims[randomIndex]);
@@ -783,10 +816,10 @@ import { sceneExtent } from './wgpu_environment.js';
             this.agentPause();
 
             if (this.isInstanced) {
-                const tempMatrix = new THREE.Matrix4();
-                const dummy = new THREE.Object3D(); 
-                const rotationMatrix = new THREE.Matrix4();
-                const upVector = new THREE.Vector3(0, 1, 0);
+                // const tempMatrix = new THREE.Matrix4();
+                // const dummy = new THREE.Object3D(); 
+                // const rotationMatrix = new THREE.Matrix4();
+                // const upVector = new THREE.Vector3(0, 1, 0);
 
                 // rotationMatrix.lookAt(this.object.position, camera.position, upVector);
 
@@ -1048,9 +1081,7 @@ import { sceneExtent } from './wgpu_environment.js';
             const speed = this.speed;
             const agent = this.object; //um, not necessarily...
 
-            let instancedPosition = new THREE.Vector3();
-            let instancedQuaternion = new THREE.Quaternion();
-            let instancedMatrix = new THREE.Matrix4();
+
             // console.log(currentTime + " " + lastTime + " " + throttleInterval);
             if (this.hasAnims) {
                 // console.log(dt);
@@ -1129,6 +1160,9 @@ import { sceneExtent } from './wgpu_environment.js';
                         }
 
                         if (this.isInstanced) {
+                            let instancedPosition = new THREE.Vector3();
+                            let instancedQuaternion = new THREE.Quaternion();
+                            let instancedMatrix = new THREE.Matrix4();
                             const timestamp = this.sceneObjectID.split("_")[0];
                             const instanceIndex = this.sceneObjectID.split("_")[1];
                             const instancedMesh = instancedAgentMeshes[timestamp];
@@ -1141,6 +1175,7 @@ import { sceneExtent } from './wgpu_environment.js';
                                 // console.log("instancedMatrix position " + instancedPosition + " scale " + this.scale );
                                 instancedAgentMeshes[timestamp].setMatrixAt(instanceIndex, instancedMatrix);
                                 instancedAgentMeshes[timestamp].instanceMatrix.needsUpdate = true;
+                                
                             }
                         }
                         // if (this.targetQuaternion) {

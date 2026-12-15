@@ -782,6 +782,7 @@
 		// console.log("Collision stopped between colliders " + colliders[h1] + " and " + colliders[h2]);
 	}
 
+
 ////////////// MAIN LOOP FOR ALL THE THINGS ////////////////
 	function animate() {
 		const time = performance.now();

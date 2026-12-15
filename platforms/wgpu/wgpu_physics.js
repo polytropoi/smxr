@@ -46,6 +46,13 @@ let playerWorldPosition = new THREE.Vector3();
 let atomicParticlesCount = 300;
   const sceneMiddle = new THREE.Vector3(2, 0, 0);
 
+export function TogglePhysics(physicsIsOn) {
+  if (physicsIsOn) {
+    physicsIsReady = true;
+  } else {
+    physicsIsReady = false;
+  }
+}
 export async function InitRapier (gravity) {
     console.log("tryna init rapier physics " + gravity);
 		await RAPIER.init();	

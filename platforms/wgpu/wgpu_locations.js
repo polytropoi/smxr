@@ -29,7 +29,7 @@ import { CreatePointLight, CreateSpotLight, spotTargets } from './wgpu_lights.js
 
 import { convertGltfToNodeMaterial, GetAvailableScenesData, InitLocationModelVideo, beatables } from './wgpu_media.js';
 
-import { getTriggerBody, staticBodies, getModelKinematicBody, kinematicBodies, npcKinematicBodies } from './wgpu_physics.js';
+import { getTriggerBody, staticBodies, getModelKinematicBody, kinematicBodies, npcKinematicBodies, TogglePhysics } from './wgpu_physics.js';
 import { agentModels, CreateNPCAgent, randomNavmeshPoint, InitPathfinding, pathfinding } from './wgpu_nav.js';
 // import { instance, modelViewProjection, color, float, range, modelScale } from 'three/tsl';
 import { UpdateModdedLocations, mods } from '../../connect/settings.js';
@@ -232,19 +232,23 @@ export function LocationEvent (event) {
             if (poiIndex < pointsOfInterest.length) {
                 console.log("tryna GoToNext location " + poiIndex + " of " + pointsOfInterest.length + " = " + JSON.stringify(pointsOfInterest[poiIndex]));
                 player.updateMatrixWorld();
-                Ani
+                TogglePhysics(false);
                 player.position.set(pointsOfInterest[poiIndex].x, pointsOfInterest[poiIndex].y, pointsOfInterest[poiIndex].z);
-                Animation
+
+                // Animations
                  poiIndex++;
+                 TogglePhysics(true);
                 // footerTextEl.innerHTML = pointsOfInterest[poiIndex].name;
                 
             } else {
                 poiIndex = 0;
                 console.log("tryna GoToNext location " + poiIndex + " of " + pointsOfInterest.length + " = " + JSON.stringify(pointsOfInterest[poiIndex]));
                 player.updateMatrixWorld();
+                TogglePhysics(false);
                 player.position.set(pointsOfInterest[poiIndex].x, pointsOfInterest[poiIndex].y, pointsOfInterest[poiIndex].z);
 
                 poiIndex++;
+                TogglePhysics(true);
                 // footerTextEl.innerHTML = pointsOfInterest[poiIndex].name;
             }
             
