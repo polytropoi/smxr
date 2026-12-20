@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 import gsap from '/main/js/gsap/index.js';
 
-import { player, camera } from './wgpu_controls.js';
+import { player, camera, PauseControls } from './wgpu_controls.js';
 
 // export function Animations (type, source, target, startpos, endpos, duration) {
 
@@ -34,8 +34,11 @@ export function Animations (animData) {
                 duration: 5,
                 ease: "sine.inOut",
                 onUpdate: () => {
-                    camera.lookAt(endpos);
+                    // camera.lookAt(endpos);
                 },
+                onComplete: () => {
+                    PauseControls (false);
+                }
             });
         }
         break;

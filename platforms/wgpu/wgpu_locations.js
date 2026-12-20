@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 import {scene, InitSystems, showDebug } from './wgpu_main.mjs';
 
-import {SetPlayerLocation, viewportPlaceholder, player} from './wgpu_controls.js';
+import {SetPlayerLocation, viewportPlaceholder, player, controlsPaused, PauseControls} from './wgpu_controls.js';
 
 import { settings } from '../../../connect/settings.js'; 
 
@@ -231,24 +231,30 @@ export function LocationEvent (event) {
            
             if (poiIndex < pointsOfInterest.length) {
                 console.log("tryna GoToNext location " + poiIndex + " of " + pointsOfInterest.length + " = " + JSON.stringify(pointsOfInterest[poiIndex]));
-                player.updateMatrixWorld();
-                TogglePhysics(false);
-                player.position.set(pointsOfInterest[poiIndex].x, pointsOfInterest[poiIndex].y, pointsOfInterest[poiIndex].z);
-
+                // player.updateMatrix();
+                // TogglePhysics(false);
+                // player.position.set(pointsOfInterest[poiIndex].x, pointsOfInterest[poiIndex].y, pointsOfInterest[poiIndex].z);
+                // player.updateMatrix();
                 // Animations
+                PauseControls (true);
                  poiIndex++;
-                 TogglePhysics(true);
+                 const animData = {keytype: "Player Lerp", endpos: pointsOfInterest[poiIndex]}
+                 Animations(animData);
+                //  TogglePhysics(true);
                 // footerTextEl.innerHTML = pointsOfInterest[poiIndex].name;
                 
             } else {
                 poiIndex = 0;
                 console.log("tryna GoToNext location " + poiIndex + " of " + pointsOfInterest.length + " = " + JSON.stringify(pointsOfInterest[poiIndex]));
-                player.updateMatrixWorld();
-                TogglePhysics(false);
-                player.position.set(pointsOfInterest[poiIndex].x, pointsOfInterest[poiIndex].y, pointsOfInterest[poiIndex].z);
-
+                // player.updateMatrix();
+                // TogglePhysics(false);
+                // player.position.set(pointsOfInterest[poiIndex].x, pointsOfInterest[poiIndex].y, pointsOfInterest[poiIndex].z);
+                // player.updateMatrix();
+                PauseControls (true);
+                     const animData = {keytype: "Player Lerp", endpos: pointsOfInterest[poiIndex]}
+                 Animations(animData);
                 poiIndex++;
-                TogglePhysics(true);
+                // TogglePhysics(true);
                 // footerTextEl.innerHTML = pointsOfInterest[poiIndex].name;
             }
             

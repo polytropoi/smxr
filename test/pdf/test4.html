@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>PDF.js Full Navigation Example</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 20px; background: #f4f4f9; }
+    .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 15px; background: #fff; padding: 10px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    button { padding: 6px 12px; cursor: pointer; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    input[type="number"] { width: 60px; padding: 5px; text-align: center; }
+    .viewer-container { overflow: auto; height: 100%; border: 1px solid #ccc; background: #525659; display: flex; justify-content: center; padding: 20px; }
+    canvas { box-shadow: 0 4px 12px rgba(0,0,0,0.3); background: white; }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <button id="prev-btn" disabled>Previous</button>
+    <span>
+      Page <input type="number" id="page-input" value="1" min="1" /> of <span id="page-count">--</span>
+    </span>
+    <button id="next-btn" disabled>Next</button>
+
+    <span style="margin-left: auto;"></span>
+
+    <button id="zoom-out-btn">-</button>
+    <span id="zoom-level">100%</span>
+    <button id="zoom-in-btn">+</button>
+  </div>
+
+  <div class="viewer-container">
+    <canvas id="pdf-canvas"></canvas>
+  </div>
+
+  <script type="module">
+// // Replace with: import * as pdfjsLib from 'pdfjs-dist'; if using a bundler (Vite/Webpack)
+// import * as pdfjsLib from 'https://jsdelivr.net';
+
+// // Configure the worker (must match the pdfjs-dist version)
+// pdfjsLib.GlobalWorkerOptions.workerSrc = 
+//   'https://jsdelivr.net';
+
+import * as pdfjsLib from '../../node_modules/pdfjs-dist/build/pdf.mjs';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = '../../node_modules/pdfjs-dist/build/pdf.worker.mjs';
+
+const PDF_URL = 'https://s3.us-east-1.amazonaws.com/realitymangler.com/assets/pdf/WeirdTalesv27n06%5B1936-06%5D.pdf';
+
+// State variables
+let pdfDoc = null;
+let pageNum = 1;
+let scale = 1.0;
+let isRendering = false;
+let pendingPage = null;
+
+// DOM Elements
+const canvas = document.getElementById('pdf-canvas');
+const ctx = canvas.getContext('2d');
+const prevBtn = document.getElementById('prev-btn');
+const nextBtn = document.getElementById('next-btn');
+const pageInput = document.getElementById('page-input');
+const pageCountSpan = document.getElementById('page-count');
+const zoomInBtn = document.getElementById('zoom-in-btn');
+const zoomOutBtn = document.getElementById('zoom-out-btn');
+const zoomLevelSpan = document.getElementById('zoom-level');
+
+/**
+ * Renders a specific page onto the canvas
+ */
+async function renderPage(num) {
+  isRendering = true;
+  updateControls();
+
+  try {
+    const page = await pdfDoc.getPage(num);
+    
+    // Support HiDPI / Retina displays for crisp text
+    const outputScale = window.devicePixelRatio || 1;
+    const viewport = page.getViewport({ scale });
+
+    canvas.width = Math.floor(viewport.width * outputScale);
+    canvas.height = Math.floor(viewport.height * outputScale);
+    canvas.style.width = `${Math.floor(viewport.width)}px`;
+    canvas.style.height = `${Math.floor(viewport.height)}px`;
+
+    const transform = outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : null;
+
+    const renderContext = {
+      canvasContext: ctx,
+      transform,
+      viewport,
+    };
+
+    await page.render(renderContext).promise;
+  } catch (err) {
+    console.error('Error rendering page:', err);
+  } finally {
+    isRendering = false;
+    updateControls();
+
+    // If the user clicked Next/Prev while a render was in progress, render the queued page
+    if (pendingPage !== null) {
+      const nextToRender = pendingPage;
+      pendingPage = null;
+      renderPage(nextToRender);
+    }
+  }
+}
+
+/**
+ * Queues a render if busy, or executes immediately
+ */
+function queueRenderPage(num) {
+  if (isRendering) {
+    pendingPage = num;
+  } else {
+    renderPage(num);
+  }
+}
+
+/**
+ * Syncs button disabled states and UI counters
+ */
+function updateControls() {
+  pageInput.value = pageNum;
+  zoomLevelSpan.textContent = `${Math.round(scale * 100)}%`;
+
+  if (!pdfDoc) return;
+  prevBtn.disabled = pageNum <= 1;
+  nextBtn.disabled = pageNum >= pdfDoc.numPages;
+}
+
+// Navigation Event Listeners
+prevBtn.addEventListener('click', () => {
+  if (pageNum <= 1) return;
+  pageNum--;
+  queueRenderPage(pageNum);
+});
+
+nextBtn.addEventListener('click', () => {
+  if (pageNum >= pdfDoc.numPages) return;
+  pageNum++;
+  queueRenderPage(pageNum);
+});
+
+pageInput.addEventListener('change', (e) => {
+  const requested = parseInt(e.target.value, 10);
+  if (requested >= 1 && requested <= pdfDoc.numPages) {
+    pageNum = requested;
+    queueRenderPage(pageNum);
+  } else {
+    pageInput.value = pageNum; // Reset invalid input
+  }
+});
+
+// Zoom Event Listeners
+zoomInBtn.addEventListener('click', () => {
+  if (scale >= 3.0) return;
+  scale = Math.round((scale + 0.25) * 100) / 100;
+  queueRenderPage(pageNum);
+});
+
+zoomOutBtn.addEventListener('click', () => {
+  if (scale <= 0.5) return;
+  scale = Math.round((scale - 0.25) * 100) / 100;
+  queueRenderPage(pageNum);
+});
+
+// Keyboard Arrow Navigation
+document.addEventListener('keydown', (e) => {
+  if (document.activeElement === pageInput) return;
+  if (e.key === 'ArrowRight' && pageNum < pdfDoc.numPages) {
+    pageNum++;
+    queueRenderPage(pageNum);
+  } else if (e.key === 'ArrowLeft' && pageNum > 1) {
+    pageNum--;
+    queueRenderPage(pageNum);
+  }
+});
+
+// Initialize Document
+async function init() {
+  try {
+    const loadingTask = pdfjsLib.getDocument({
+        url: PDF_URL,
+        wasmUrl: '../../node_modules/pdfjs-dist/wasm/', // Must end with a trailing slash
+    });
+    pdfDoc = await loadingTask.promise;
+
+    pageCountSpan.textContent = pdfDoc.numPages;
+    pageInput.max = pdfDoc.numPages;
+
+    renderPage(pageNum);
+  } catch (err) {
+    console.error('Failed to load PDF:', err);
+  }
+}
+
+init();
+
+
+  </script>
+</body>
+</html>

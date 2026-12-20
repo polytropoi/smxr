@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF.js Prev/Next & Fit to Div</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .controls {
+      margin-bottom: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    /* The container div the PDF will scale to fit */
+    #pdf-container {
+      width: 100%;
+      max-width: 800px; /* Change this to test responsiveness */
+      border: 1px solid #ccc;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      background: #f5f5f5;
+    }
+    canvas {
+      display: block; /* Removes bottom whitespace under canvas */
+    }
+  </style>
+</head>
+<body>
+
+  <div class="controls">
+    <button id="prev">Previous</button>
+    <span>Page: <span id="page-num">0</span> / <span id="page-count">0</span></span>
+    <button id="next">Next</button>
+  </div>
+
+  <div id="pdf-container">
+    <canvas id="pdf-canvas"></canvas>
+  </div>
+
+  <!-- Load PDF.js as an ES Module from CDN -->
+  <script type="module">
+    // import * as pdfjsLib from './pdf.mjs';
+
+// import pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/+esm'
+
+
+    // Set the worker source
+    // pdfjsLib.GlobalWorkerOptions.workerSrc = './pdf.worker.mjs';
+
+      import * as pdfjsLib from '../../node_modules/pdfjs-dist/build/pdf.mjs';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = '../../node_modules/pdfjs-dist/build/pdf.worker.mjs';
+
+  var url = 'https://s3.us-east-1.amazonaws.com/realitymangler.com/assets/pdf/WeirdTalesv27n06%5B1936-06%5D.pdf';
+//    var url = 'https://s3.us-east-1.amazonaws.com/realitymangler.com/assets/pdf/RedBook+Millenial+Edition.pdf';
+    
+//   const loadingTask = pdfjsLib.getDocument({
+//     url: url,
+//     wasmUrl: './wasm/', // Must end with a trailing slash
+//   });
+
+//   const pdf = await loadingTask.promise;
+    // Sample PDF (ensure target server allows CORS)
+
+    let pdfDoc = null;
+    let pageNum = 1;
+    let pageRendering = false;
+    let pageNumPending = null;
+
+    const container = document.getElementById('pdf-container');
+    const canvas = document.getElementById('pdf-canvas');
+    const ctx = canvas.getContext('2d');
+    const prevBtn = document.getElementById('prev');
+    const nextBtn = document.getElementById('next');
+
+    /**
+     * Get page info, calculate scale to fit container div, and render.
+     */
+    async function renderPage(num) {
+      pageRendering = true;
+
+      // Update UI counters and button states
+      document.getElementById('page-num').textContent = num;
+      prevBtn.disabled = num <= 1;
+      nextBtn.disabled = num >= pdfDoc.numPages;
+
+      try {
+        const page = await pdfDoc.getPage(num);
+
+        // 1. Get unscaled viewport (scale: 1) to find natural PDF width
+        const unscaledViewport = page.getViewport({ scale: 1 });
+
+        // 2. Calculate scale factor to fit container's clientWidth
+        const scale = container.clientWidth / unscaledViewport.width;
+        const scaledViewport = page.getViewport({ scale });
+
+        // 3. Support HiDPI / Retina screens for sharp text
+        const outputScale = window.devicePixelRatio || 1;
+
+        canvas.width = Math.floor(scaledViewport.width * outputScale);
+        canvas.height = Math.floor(scaledViewport.height * outputScale);
+        canvas.style.width = `${Math.floor(scaledViewport.width)}px`;
+        canvas.style.height = `${Math.floor(scaledViewport.height)}px`;
+
+        const transform = outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : null;
+
+        const renderContext = {
+          canvasContext: ctx,
+          transform: transform,
+          viewport: scaledViewport,
+        };
+
+        await page.render(renderContext).promise;
+      } catch (err) {
+        console.error('Error rendering page:', err);
+      } finally {
+        pageRendering = false;
+        // If another page was requested while rendering, render it now
+        if (pageNumPending !== null) {
+          const nextToRender = pageNumPending;
+          pageNumPending = null;
+          renderPage(nextToRender);
+        }
+      }
+    }
+
+    /**
+     * Queues page rendering if a render task is already in progress.
+     */
+    function queueRenderPage(num) {
+      if (pageRendering) {
+        pageNumPending = num;
+      } else {
+        renderPage(num);
+      }
+    }
+
+    // Button Event Listeners
+    prevBtn.addEventListener('click', () => {
+      if (pageNum <= 1) return;
+      pageNum--;
+      queueRenderPage(pageNum);
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (pageNum >= pdfDoc.numPages) return;
+      pageNum++;
+      queueRenderPage(pageNum);
+    });
+
+    // Re-scale PDF when the container or window resizes (debounced)
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(() => {
+        if (pdfDoc) queueRenderPage(pageNum);
+      }, 150);
+    });
+
+    // Load the PDF document
+    pdfjsLib.getDocument({
+        url: url,
+        wasmUrl: '../../node_modules/pdfjs-dist/wasm/', // Must end with a trailing slash
+    }).promise.then((pdf) => {
+      pdfDoc = pdf;
+      document.getElementById('page-count').textContent = pdfDoc.numPages;
+      renderPage(pageNum);
+    }).catch((err) => {
+      console.error('Error loading PDF:', err);
+    });
+  </script>
+</body>
+</html>

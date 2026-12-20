@@ -47,6 +47,7 @@ import { CreateNewLocation, keydown, SceneManglerModal } from '../../connect/dia
 export let camera, controls, player, transformControl, transformObject;
 export let allowMods = false;
 export let controlsReady = false;
+export let controlsPaused = false;
 export let followDistance = 8;
 export let cameraAtZero = true;
 export let mouseDowntime = 0;
@@ -119,6 +120,9 @@ export const hic_content = document.getElementById("hic_content"); //alt to popu
 
 export const viewportPlaceholder = new THREE.Object3D();
 
+export function PauseControls (isPaused) {
+    controlsPaused = isPaused;
+} 
 export function SetPlayerLocation (locationData) {
     // if (controls && controls.object) {
     //      console.log("tryna set first person player lcoationDarta " + JSON.stringify(locationData));
@@ -582,6 +586,8 @@ export function SetControls(cameraMode, cameraFOV) {
 }
 
 export function UpdateControls() {
+
+
     const time = performance.now();
     if (cameraMode == "Fixed") {
         // if (useHandLandmarks) {
@@ -756,6 +762,11 @@ export function UpdateControls() {
         }
     } else if (cameraMode == "Mouse Look") { //First person with no cursor lock, with mouse caster
         cameraWorldPosition.copy(player.position);
+        
+        if (controlsPaused) {
+            console.log(JSON.stringify(cameraWorldPosition));
+            return;
+        }
         if (navmesh && player) { // && keyIsDown != "") {
 
             downcaster.ray.origin.copy(player.position);

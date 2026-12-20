@@ -5,7 +5,7 @@ import * as THREE from 'three';
 // import TWEEN from '@tweenjs/tween.js';
 // import * as Tone from 'tone';
 // import { Note, Scale } from "tonal";
-import { player, camera } from './wgpu_controls.js';
+import { player, camera, controlsPaused } from './wgpu_controls.js';
 import { scene, timer } from './wgpu_main.mjs';
 import { settings } from '../../../connect/settings.js';
 import { videoEl } from '../../../connect/connect.js';
@@ -942,8 +942,11 @@ class TriggerAudioControl {
                     // }
                     
                     // console.log("tryna play trigger at volume " + volume + " distance " + distance + " id " + this.id); //calling id here is needed
-                        if (pos) {
-                            this.triggerAudioHowl.pos(pos.x / 100, pos.y / 100, pos.z / 100, this.id);  //HOLY SHIT howler needs small values for position, * .01
+                        if (!controlsPaused && pos) {
+                            const test = parseFloat(pos.x);
+                            if (isFinite(test)) {
+                                this.triggerAudioHowl.pos(pos.x / 100, pos.y / 100, pos.z / 100, this.id);  //HOLY SHIT howler needs small values for position, * .01
+                            }
                         }
                         this.triggerAudioHowl.play();
                     }
