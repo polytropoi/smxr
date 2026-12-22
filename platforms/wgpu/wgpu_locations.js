@@ -10,6 +10,8 @@ import {SceneObject, sceneObjects} from './wgpu_actions.js';
 
 import {Animations} from './wgpu_anims.js';
 
+import { CreateAsteroidField } from './tsl/tsl_astro.js';
+
 import {getWebcamVideo, ScenePicture, triggerAudioController} from './wgpu_media.js';
 
 import { Beatable } from './wgpu_anims.js';
@@ -795,8 +797,8 @@ export async function LoadLocationObjex() { // wait to load these, might need na
                     model.scale.set(modelscale,modelscale,modelscale);
                     model.position.set(locationObjex[i].locationData.x,locationObjex[i].locationData.y,locationObjex[i].locationData.z);
                    
-                     model.castShadow = true;
-                        model.receiveShadow = true;
+                    model.castShadow = true;
+                    model.receiveShadow = true;
                     model.visible = true;
                     model.userData.sceneObjectID = sceneObjectID;
                     model.userData.locationData = locationObjex[i].locationData;
@@ -814,7 +816,22 @@ export async function LoadLocationObjex() { // wait to load these, might need na
                     });
                     const sceneObject = new SceneObject(model, locationObjex[i].objectData, locationObjex[i].locationData, false, null, false);
                     sceneObjects[sceneObjectID.toString()] = sceneObject;
-                     scene.add(model);
+                    scene.add(model);
+
+                    if (locationObjex[i].objectData.objtype == "Vehicle") {
+                        if (locationObjex[i].locationData.locationTags && locationObjex[i].locationData.locationTags.includes("equipped")) {
+                            console.log("equipping a vehicle!~");
+                            viewportPlaceholder.add(model);
+
+                            model.rotation.y = Math.PI;
+                            model.position.z = -2;
+                            model.position.y = locationObjex[i].objectData.yPosFudge;
+                            if (locationObjex[i].objectData.colliderScale) {
+                                model.scale.set(locationObjex[i].objectData.colliderScale, locationObjex[i].objectData.colliderScale, locationObjex[i].objectData.colliderScale);
+                            }
+                            
+                        }
+                     }
                     // sceneObjectsArray.push(locationObjex[i].data)
                         // const sceneObjectInstance = {sceneObjectID : sceneObject};
                         // sceneObjects.push(sceneObject);
@@ -1330,6 +1347,9 @@ async function CreateDefaultLocationMarker(locationData) { //use default model o
             model = await LoadLocationModel(null, locationData, true);
         } else {
             model = await LoadLocationModel('https://servicemedia.s3.amazonaws.com/assets/models/poi1b.glb', locationData, true);
+            if (locationData.locationTags && locationData.locationTags.includes("asteroids")) {
+                CreateAsteroidField(locationData);
+            }
 
         }
         if (model) {

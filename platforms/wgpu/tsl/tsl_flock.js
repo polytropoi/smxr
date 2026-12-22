@@ -19,6 +19,8 @@ const positionArray = new Float32Array( BIRDS * 3 );
 const velocityArray = new Float32Array( BIRDS * 3 );
 const phaseArray = new Float32Array( BIRDS );
 
+
+
 for ( let i = 0; i < BIRDS; i ++ ) {
 
     const posX = Math.random() * BOUNDS - BOUNDS_HALF;

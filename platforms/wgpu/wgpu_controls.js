@@ -380,12 +380,19 @@ export function SetControls(cameraMode, cameraFOV) {
         camera.attach(mesh);
         camera.position.set(0, 1, 0);
         controls = new FlyControls(camera, renderer.domElement);
-        controls.dragToLook = true;
+        // controls.dragToLook = true;
         controls.movementSpeed = 2;
-        controls.rollSpeed = Math.PI / 24;
+        // controls.rollSpeed = Math.PI / 24;
+        controls.rollSpeed = 2;
         controls.autoForward = false;
+
+
+        controls.movementSpeed = 10;
+        controls.rollSpeed = Math.PI / 24; // Must be larger than default 0.005
+        controls.autoForward = false;
+        // controls.dragToLook = true;
         console.log("tryna set fly controls");
-        centercaster = new THREE.Raycaster();
+        // centercaster = new THREE.Raycaster();
 
 
         centercaster = new THREE.Raycaster();
@@ -596,9 +603,10 @@ export function UpdateControls() {
     } else if (settings && controls && cameraMode == "Fly") {
         // controls.update(time);
         const delta = timer.getDelta();
-
+        // controls.dragToLook = true;
         controls.update(delta);
         cameraWorldPosition.copy(camera.position);
+        // console.log("tryna update fly controls...");
         centerRaycast();
     } else if (settings && controls && cameraMode == "Orbit") { //easy peasy
         controls.update();
@@ -762,7 +770,7 @@ export function UpdateControls() {
         }
     } else if (cameraMode == "Mouse Look") { //First person with no cursor lock, with mouse caster
         cameraWorldPosition.copy(player.position);
-        
+
         if (controlsPaused) {
             console.log(JSON.stringify(cameraWorldPosition));
             return;
@@ -936,7 +944,7 @@ async function RaycastHit(type, hit, event) {
     // lastRaycastHitPosition = hit.point;
     lastRaycastHitDistance = hit.distance;
 
-    console.log(type + " raycast hit " + lastHitObjectName + " " + event.target);
+    console.log(type + " raycast hit " + lastHitObjectName + " " + JSON.stringify(event));
 
 
     let tagData;
@@ -1449,14 +1457,13 @@ export function centerRaycast() {
         let stopColor = new THREE.Color(0x26de57);
         let goColor = new THREE.Color(0xff0000);
         if (raycastHits.length > 0) {
-            // console.log("raycast hit layer " + JSON.stringify(raycastHits[0].object.layers) + " distance " + raycastHits[0].distance +  
-            // 				" id " + raycastHits[0].object.id + " name " + raycastHits[0].object.name +  " instanceId " + raycastHits[0].instanceId + " locationData " + JSON.stringify(raycastHits[0].object.userData));
+            console.log("center raycast hit layer " + JSON.stringify(raycastHits[0].object.layers) + " distance " + raycastHits[0].distance +  
+            				" id " + raycastHits[0].object.id + " name " + raycastHits[0].object.name +  " instanceId " + raycastHits[0].instanceId + " locationData " + JSON.stringify(raycastHits[0].object.userData));
             if (raycastHits[0].object.userData) {
                 RaycastHit("center", raycastHits[0]);
             } else {
                 selectedObjects.length = 0;
             }
-
         } else {
             selectedObjects.length = 0;
             if (raycastHitAgent) {
@@ -1471,7 +1478,10 @@ export function centerRaycast() {
                 }
             }
             raycastHitAgent = null;
+            // console.log("no raycast hits");
         }
+    } else {
+        console.log("centercaster not ready!");
     }
 }
 
@@ -1481,14 +1491,14 @@ export function onHicClick (event) {
 
 export function onMouseDown(event) { // on threejs object
     // playerReadyToNav = true;
-    console.log("mousedown event " + event.target.id + " " + lastHitObjectName);
-    event.stopPropagation();// duh!
+    console.log("mousedown event " + event.target.id + " " + lastHitObjectName + " cameraMode " + cameraMode);
+    // event.stopPropagation();// duh!
     
     if (showDialogPanel) {
         console.log("showDialogPanel is true, returning...");
         return;
     } else {
-        // event.stopPropagation();// duh!
+        event.stopPropagation();// duh!
     }
    
 
@@ -1556,6 +1566,7 @@ export function onMouseDown(event) { // on threejs object
         
     } else {
       
+        console.log("no lastRaycastHitObject!");
         if (event.clientY > (window.innerHeight * .8)) {
               console.log("yClick " + event.clientY + " vs max " + (window.innerHeight * .8));
             if (settings && settings.sceneTags && settings.sceneTags.includes("next")) {
@@ -1916,7 +1927,7 @@ export function onMouseDown(event) { // on threejs object
    
 
     if (cameraMode == "Fly") {
-        controls.dragToLook = true;
+        // controls.dragToLook = true;
     }
     // if (lastHitObjectName && lastHitObjectName.includes("avatar_")) {
     //     const tagData = avatars[lastHitObjectName];
@@ -1938,7 +1949,7 @@ export function onMouseUp(e) {
     mouseIsDown = false;
     // playerReadyToNav = false;
     if (cameraMode == "Fly") {
-        controls.dragToLook = true;
+        // controls.dragToLook = true;
     }
     
     if (lastRaycastHitObject && lastRaycastHitObject.userData && lastRaycastHitObject.userData.objectData && lastRaycastHitObject.userData.isEquipped) {
@@ -1965,6 +1976,8 @@ export function onMouseUp(e) {
         fakeevent.details.position = pickedPosition;
         LocationEvent(fakeevent);  //cook a fake event to reuse method that calls via event from dialogs.js
     }
+
+ 
 
 }
 
