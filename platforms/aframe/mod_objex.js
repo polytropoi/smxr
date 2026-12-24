@@ -2074,8 +2074,10 @@ AFRAME.registerComponent('mod_object', {
             this.clientX = evt.clientX;
             this.clientY = evt.clientY;
 
-            let calloutText = this.textData[this.textIndex];
-  
+            let calloutText = this.data.objectData.name;
+            if (this.textdata && this.textdata.length) {
+              this.textData[this.textIndex];
+            }
             this.pos = evt.detail.intersection.point; //hitpoint on model
             let name = evt.detail.intersection.object.name;
             this.hitPosition = this.pos;
@@ -2164,7 +2166,7 @@ AFRAME.registerComponent('mod_object', {
               //   this.selectedAxis = name;
   
               // let elPos = this.el.getAttribute('position');
-              if (this.calloutEntity != null) {
+              if (this.calloutEntity != null && this.data.objectData.callouttext) {
                 // this.calloutEntity.setAttribute('visible', false);
                 let calloutString = this.data.objectData.callouttext;
                 console.log("mod_object callout " + calloutString + " w distance :" + this.distance + " isNavAgent " + this.isNavAgent + " pos " + JSON.stringify(this.pos));

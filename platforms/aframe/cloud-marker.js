@@ -503,7 +503,7 @@ AFRAME.registerComponent('cloud_marker', { //special items saved upstairs
         this.distance = 0;
   
         if (!this.data.tags.includes("hide callout") && !this.data.tags.includes("hide callout") &&
-            (settings && !settings.sceneTags.includes("aframe master"))) {
+            (settings && settings.sceneTags && !settings.sceneTags.includes("aframe master"))) {
        
             if (settings && settings.sceneCameraMode == "Third Person") {
               this.calloutEntity.setAttribute("look-at", "#thirdPersonCamera");

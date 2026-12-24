@@ -24,7 +24,7 @@ $(function() {
     InitConnect();
     SettingsLoaded();
 
-   if (settings.sceneTags.includes("allow mods")) {
+   if (settings.sceneTags && !settings.sceneTags.includes("no mods")) {
          localData.settings = settings;
    }
    sceneType = settings.sceneType;

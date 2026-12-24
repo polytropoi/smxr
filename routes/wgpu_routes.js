@@ -459,7 +459,8 @@ wgpu_router.get('/:_id', function (req, res) {
             let radix = "";
 
             if (sceneData.sceneTags.includes("radix")) {
-                radix = "@sparkjsdev/radix\x22: \x22https://cdn.jsdelivr.net/npm/@sparkjsdev/radix@0.0.1/dist/radix.module.js\x22,";
+                // radix = "@sparkjsdev/radix\x22: \x22https://cdn.jsdelivr.net/npm/@sparkjsdev/radix@0.0.1/dist/radix.module.js\x22,";
+                radix = "@sparkjsdev/radix\x22: \x22https://cdn.jsdelivr.net/npm/@sparkjsdev/radix@0.0.2/dist/radix.module.js\x22,";
             }
             if (sceneData.sceneTags.includes("synth")) { 
                 tonal = "\x22tonal\x22: \x22https://esm.sh/tonal\x22,";
