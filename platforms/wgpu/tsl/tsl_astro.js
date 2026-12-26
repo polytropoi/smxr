@@ -1,8 +1,8 @@
 
 import * as THREE from 'three/webgpu';
 import { 
-  acos, cameraPosition, Fn, positionLocal, positionWorld, normalLocal, time, range, 
-  mx_fractal_noise_float, mod, vec3, vec4, float, rotate, cos, sin, uv,
+  acos, cameraPosition, clamp, dot, Fn, positionLocal, positionWorld, normalLocal, time, range, 
+  mx_fractal_noise_float, mod, pow, vec3, vec4, float, rotate, cos, sin, uv,
   normalize, color, mix, cross, transformNormalToView, uniform, distance,
   positionWorldDirection, smoothstep, normalView, positionViewDirection
 } from 'three/tsl';
@@ -166,6 +166,10 @@ if (locationData.eventData.includes("type2")) {
 
 export function CreatePlanet (options) {
 
+  CreateSystem();
+
+  return;
+
   const planetGeo = new THREE.SphereGeometry(8,32);
   const atmosGeo = new THREE.SphereGeometry(8.1,32);
 
@@ -248,8 +252,56 @@ export function CreatePlanet (options) {
   planetMesh.add(atmosMesh);
   scene.add(planetMesh);
 
+  const speed = Math.random() * .1;
+  const timedSpeed = time.mul(speed);
+  const rotationAngles = vec3(0, timedSpeed, 0);
+  planetMat.positionNode = rotate(positionLocal, rotationAngles);
+
   CreateStarfield();
   CreateNebula(); 
+}
+
+export function CreateSystem(options) {
+
+const sunMaterial = new THREE.MeshBasicNodeMaterial();
+
+const sunColor = Fn(() => {
+  // 1. Animated 3D coordinates for surface plasma
+  const flowPos = positionLocal.mul(3.0).add(vec3(0.0, time.mul(0.15), time.mul(0.1)));
+
+  // 2. Multi-octave fractal noise for solar granulation and flares
+  const plasma = mx_fractal_noise_float(flowPos, 5, 2.0, 0.5, 1.0);
+  const normalizedNoise = plasma.mul(0.5).add(0.5); // Map [-1, 1] -> [0, 1]
+
+  // 3. Temperature color ramp (dark sunspots -> orange -> white-hot core)
+  const darkSpot = vec3(0.35, 0.04, 0.0);
+  const midOrange = vec3(1.0, 0.35, 0.02);
+  const hotCore = vec3(1.0, 0.95, 0.75);
+
+  const baseRamp = mix(darkSpot, midOrange, clamp(normalizedNoise.mul(1.6), 0.0, 1.0));
+  const surfaceColor = mix(baseRamp, hotCore, pow(normalizedNoise, 3.0));
+
+  // 4. Fresnel rim glow & limb darkening
+  const viewDot = clamp(dot(normalView, positionViewDirection), 0.0, 1.0);
+  const fresnel = pow(float(1.0).sub(viewDot), 3.0);
+  const rimGlow = vec3(1.0, 0.5, 0.1).mul(fresnel).mul(2.5);
+
+  // Multiply > 1.0 to drive HDR bloom post-processing
+  return surfaceColor.mul(1.8).add(rimGlow);
+});
+
+sunMaterial.colorNode = sunColor();
+
+const sunMesh = new THREE.Mesh(
+  new THREE.SphereGeometry(2, 64, 64),
+  sunMaterial
+);
+
+scene.add(sunMesh);
+const planetParent = new THREE.Object3D();
+scene.add(planetParent);
+
+
 }
 
 export function CreateNebula() {
