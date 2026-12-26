@@ -1351,6 +1351,14 @@ async function CreateDefaultLocationMarker(locationData) { //use default model o
                 CreateAsteroidField(locationData);
             }
             if (locationData.locationTags && locationData.locationTags.includes("planet")) {
+                const random = Math.random();
+                if (random > .7) {
+                    locationData.planetType = "GasGiant";
+                } else {
+                    //meh
+                }
+                // locationData.planetType = 
+
                 CreatePlanet(locationData);
             }
         }

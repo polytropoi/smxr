@@ -1,9 +1,10 @@
 
 import * as THREE from 'three/webgpu';
 import { 
-  Fn, positionLocal, positionWorld, normalLocal, time, range, 
-  mx_fractal_noise_float, mod, vec3, float, rotate, cos, sin, 
-  normalize, color, mix, cross, transformNormalToView, uniform, positionWorldDirection, smoothstep
+  acos, cameraPosition, Fn, positionLocal, positionWorld, normalLocal, time, range, 
+  mx_fractal_noise_float, mod, vec3, vec4, float, rotate, cos, sin, uv,
+  normalize, color, mix, cross, transformNormalToView, uniform, distance,
+  positionWorldDirection, smoothstep, normalView, positionViewDirection
 } from 'three/tsl';
 
 import { scene } from '../wgpu_main.mjs'
@@ -11,7 +12,7 @@ import { scene } from '../wgpu_main.mjs'
 import { settings } from '../../../connect/settings.js';
 import { activeObjex } from '../wgpu_locations.js';
 
-import { planet } from "tsl-textures";
+import { planet, gasGiant } from "tsl-textures";
 
 
 const isEnabled = uniform(1);
@@ -84,7 +85,7 @@ if (locationData.eventData.includes("type1")) {
 if (locationData.eventData.includes("type2")) { 
 
     // 2. Per-Instance GPU Randomization (Zero CPU matrix overhead)
-    const instanceOffset = range(vec3(-80, -25, -80), vec3(80, 25, 80));
+    const instanceOffset = range(vec3(-180, -125, -180), vec3(180, 125, 180));
     const instanceScale = range(0.1, 2.5);
     const instanceSeed = range(0, 100);
     const orbitSpeed = range(0.01, 0.1);
@@ -147,7 +148,7 @@ if (locationData.eventData.includes("type2")) {
       const n = mx_fractal_noise_float(positionLocal.mul(2.5).add(instanceSeed), 3, 2.0, 0.5);
       const darkRock = color(0x2a2725);
       const lightDust = color(0x6e6862);
-      return mix(darkRock, lightDust, n.mul(0.5).add(0.75));
+      return mix(darkRock, lightDust, n.mul(0.1).add(0.75));
     })();
 
     const asteroidField = new THREE.InstancedMesh(geometry, material, count);
@@ -165,35 +166,53 @@ if (locationData.eventData.includes("type2")) {
 
 export function CreatePlanet (options) {
 
-  const geo = new THREE.SphereGeometry(8,32);
-  const mat = new THREE.MeshStandardNodeMaterial();
-  const planetMesh = new THREE.Mesh(geo, mat);
+  const planetGeo = new THREE.SphereGeometry(8,32);
+  const atmosGeo = new THREE.SphereGeometry(8.1,32);
+
+  const planetMat = new THREE.MeshStandardNodeMaterial();
+
+  // const atmosMat = new THREE.MeshStandardNodeMaterial();
+
+
+  const atmosMat = new THREE.MeshBasicNodeMaterial({
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.FrontSide, // Use THREE.BackSide on a slightly scaled-up mesh for an outer halo
+  });
+  const planetMesh = new THREE.Mesh(planetGeo, planetMat);
+    const atmosMesh = new THREE.Mesh(atmosGeo, atmosMat);
 
   // if (!options.locationTags && !options.locationTags.includes("random")) {
+    if (options && options.planetType && options.planetType == "GasGiant") {
+        planetMat.colorNode = gasGiant ( {
+        scale: .5,
+        turbulence: 0.3,
+        blur: 0.6,
+        colorA: new THREE.Color(Math.random() * 16775408),
+        colorB: new THREE.Color(Math.random() * 15788208),
+        colorC: new THREE.Color(Math.random() * 11509968),
+        seed: 0
+      } );
+    } else {
+      planetMat.colorNode = planet ( {
+        scale: getRandomFloat(.1,3),
+        iterations: 5,
+        levelSea: getRandomFloat(.1,.4),
+        levelMountain: getRandomFloat(.3, .9),
+        balanceWater: getRandomFloat(.1, .95),
+        balanceSand: getRandomFloat(0.1,0.5),
+        balanceSnow: getRandomFloat(0.2,0.9),
+        colorDeep: new THREE.Color( Math.random() * 0xfff000),
+        colorShallow: new THREE.Color( Math.random() * 0xffffff),
+        colorBeach: new THREE.Color( Math.random() * 0xffffff),
+        colorGrass: new THREE.Color( Math.random() * 0xffffff),
+        colorForest: new THREE.Color( Math.random() * 0xffffff),
+        colorSnow: new THREE.Color( Math.random() * 0xffffff),
+        seed: 0
+      } );
+    }
 
-    mat.colorNode = planet ( {
-      scale: getRandomFloat(1.5,3),
-      iterations: 5,
-      levelSea: getRandomFloat(.1,.4),
-      levelMountain: getRandomFloat(.3, .9),
-      balanceWater: getRandomFloat(.15, .5),
-      balanceSand: getRandomFloat(0.1,0.5),
-      balanceSnow: getRandomFloat(0.2,0.9),
-      // colorDeep: color(range(new THREE.Color(0x000000), new THREE.Color(0xffffff))),
-      // colorShallow: color(range(new THREE.Color(0x000000), new THREE.Color(0xffffff))),
-      // colorBeach: color(range(new THREE.Color(0x000000), new THREE.Color(0xffffff))),
-      // colorGrass: color(range(new THREE.Color(0x000000), new THREE.Color(0xffffff))),
-      // colorForest: color(range(new THREE.Color(0x000000), new THREE.Color(0xffffff))),
-      // colorSnow: color(range(new THREE.Color(0x000000), new THREE.Color(0xffffff))),
-
-    colorDeep: new THREE.Color( Math.random() * 0xfff000),
-    colorShallow: new THREE.Color( Math.random() * 0xffffff),
-    colorBeach: new THREE.Color( Math.random() * 0xffffff),
-    colorGrass: new THREE.Color( Math.random() * 0xffffff),
-    colorForest: new THREE.Color( Math.random() * 0xffffff),
-    colorSnow: new THREE.Color( Math.random() * 0xffffff),
-      seed: 0
-    } );
 
     // Math.random() * 0xffffff
 
@@ -215,15 +234,31 @@ export function CreatePlanet (options) {
 	//   seed: 0
   // } );
 
+
+
+  // 1. Dot product is 1 when facing camera, 0 at silhouette edges
+  const viewDot = normalView.dot(positionViewDirection).clamp();
+
+  // 2. Invert and sharpen falloff with .pow()
+  const fresnelFactor = viewDot.oneMinus().pow(3.0);
+
+  // 3. Output color with Fresnel alpha
+  atmosMat.colorNode = vec4(color(Math.random() * 0x6366f1), fresnelFactor.mul(1.5));
+
+  planetMesh.add(atmosMesh);
   scene.add(planetMesh);
 
+  CreateStarfield();
   CreateNebula(); 
 }
 
 export function CreateNebula() {
-const nebulaMaterial = new THREE.MeshBasicNodeMaterial({
+const nebulaMaterial = new THREE.MeshStandardNodeMaterial({
   side: THREE.BackSide,
-  depthWrite: false
+  depthWrite: false,
+  transparent: true,
+  blending: THREE.AdditiveBlending
+
 });
 
 const nebulaShader = Fn(() => {
@@ -238,8 +273,8 @@ const nebulaShader = Fn(() => {
 
   // Blend deep space, outer dust, and bright core colors
   const spaceColor = color( Math.random() * 0x03050a * .1);
-  const outerDust = color( Math.random() * 0xffff00);
-  const innerCore = color( Math.random() * 0xffffff);
+  const outerDust = color( Math.random() * 0x1b3b6f);
+  const innerCore = color( Math.random() * 0xd946ef);
 
   //   const spaceColor = color(0x03050a);
   // const outerDust = color(0x1b3b6f);
@@ -249,10 +284,136 @@ const nebulaShader = Fn(() => {
   return mix(spaceColor, nebulaColor, density);
 });
 
+
 nebulaMaterial.colorNode = nebulaShader();
 
+// nebulaMaterial.opacityNode = .5; 
 scene.environmentNode = nebulaMaterial.colorNode;
 const skydome = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 32), nebulaMaterial);
 
 scene.add(skydome);
 }
+
+export function CreateStarfield (options) {
+
+
+// 2. Define Sprite Material
+const starCount = 15000;
+const skyRadius = uniform(500.0);
+
+const material = new THREE.SpriteNodeMaterial({
+  transparent: true,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending
+});
+
+// 3. Pack Random Attributes into 2 vec4 Buffers (Saves 4 Vertex Buffers!)
+// randA: [u, v, starSize, twinklePhase]
+const randA = range(
+  vec4(0.0, 0.0, 0.8, 0.0), 
+  vec4(1.0, 1.0, 2.5, 6.2831)
+);
+
+// randB: [brightness, colorMix, unused, unused]
+const randB = range(
+  vec4(0.3, 0.0, 0.0, 0.0), 
+  vec4(1.0, 1.0, 1.0, 1.0)
+);
+
+// Unpack channels
+const u = randA.x;
+const v = randA.y;
+material.scaleNode = randA.z;
+const twinklePhase = randA.w;
+
+const brightness = randB.x;
+const colorMix = randB.y;
+
+// 4. Uniform Spherical Distribution + Camera Lock
+material.positionNode = Fn(() => {
+  const theta = u.mul(Math.PI * 2.0);
+  const phi = acos(v.mul(2.0).sub(1.0));
+
+  const dir = vec3(
+    sin(phi).mul(cos(theta)),
+    cos(phi),
+    sin(phi).mul(sin(theta))
+  );
+
+  return cameraPosition.add(dir.mul(skyRadius));
+})();
+
+// 5. Procedural Glow, Color Variation & Twinkle
+material.colorNode = Fn(() => {
+  const dist = distance(uv(), vec3(0.5, 0.5, 0.0));
+  const glow = smoothstep(float(0.5), float(0.05), dist);
+  
+  const twinkle = sin(time.mul(2.5).add(twinklePhase)).mul(0.25).add(0.75);
+
+  const warmStar = vec3(1.0, 0.9, 0.8);
+  const coolStar = vec3(0.75, 0.88, 1.0);
+  const starColor = warmStar.mix(coolStar, colorMix);
+
+  return starColor.mul(glow).mul(brightness).mul(twinkle);
+})();
+
+// 6. Create Instanced Sprite Mesh
+// Tip: Delete unused 'normal' attribute from PlaneGeometry to save 1 more buffer
+const planeGeo = new THREE.PlaneGeometry(1, 1);
+planeGeo.deleteAttribute('normal');
+
+const skyboxStars = new THREE.InstancedMesh(planeGeo, material, starCount);
+skyboxStars.frustumCulled = false;
+scene.add(skyboxStars);
+}
+
+export function CreateStarfieldMoving (options) {
+
+  
+  // 2. Define Star Geometry & TSL Material
+  const starCount = 10000;
+  const geometry = new THREE.PlaneGeometry(0.15, 0.15);
+  const material = new THREE.MeshBasicNodeMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+
+  // 3. GPU Position & Z-Axis Loop (Warp Effect)
+  const randomPos = range(vec3(-50, -50, -200), vec3(50, 50, 0));
+  const speed = range(float(5.0), float(20.0));
+
+  material.positionNode = Fn(() => {
+    // Move forward along Z and wrap back to -200 using mod()
+    const zOffset = mod(randomPos.z.add(time.mul(speed)), 200.0).sub(200.0);
+    const instancePos = vec3(randomPos.x, randomPos.y, zOffset);
+    
+    return positionLocal.add(instancePos);
+  })();
+
+  // 4. Procedural Radial Glow & Twinkle
+  const twinklePhase = range(float(0.0), float(6.28));
+  const brightness = range(float(0.4), float(1.0));
+
+  material.colorNode = Fn(() => {
+    // Distance from center of plane UV (0.5, 0.5)
+    const dist = distance(uv(), vec3(0.5, 0.5, 0.0));
+    const glow = smoothstep(float(0.5), float(0.05), dist);
+    
+    // Individual star twinkle
+    const twinkle = sin(time.mul(3.0).add(twinklePhase)).mul(0.3).add(0.7);
+    
+    return vec3(0.85, 0.92, 1.0).mul(glow).mul(brightness).mul(twinkle);
+  })();
+
+  // 5. Create InstancedMesh
+  const starfield = new THREE.InstancedMesh(geometry, material, starCount);
+  scene.add(starfield);
+
+}
+
+
+
+// import * as THREE from "three";
+// import { gasGiant } from "tsl-textures";
+
