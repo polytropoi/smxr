@@ -10,7 +10,7 @@ import {SceneObject, sceneObjects} from './wgpu_actions.js';
 
 import {Animations} from './wgpu_anims.js';
 
-import { CreateAsteroidField } from './tsl/tsl_astro.js';
+import { CreateAsteroidField, CreatePlanet } from './tsl/tsl_astro.js';
 
 import {getWebcamVideo, ScenePicture, triggerAudioController} from './wgpu_media.js';
 
@@ -1350,7 +1350,9 @@ async function CreateDefaultLocationMarker(locationData) { //use default model o
             if (locationData.locationTags && locationData.locationTags.includes("asteroids")) {
                 CreateAsteroidField(locationData);
             }
-
+            if (locationData.locationTags && locationData.locationTags.includes("planet")) {
+                CreatePlanet(locationData);
+            }
         }
         if (model) {
             //  model.model.material.transparent = false;

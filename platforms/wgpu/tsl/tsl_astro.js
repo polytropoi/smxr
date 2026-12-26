@@ -2,7 +2,8 @@
 import * as THREE from 'three/webgpu';
 import { 
   Fn, positionLocal, positionWorld, normalLocal, time, range, 
-  mx_fractal_noise_float, mod, vec3, float, rotate, cos, sin, normalize, color, mix, cross, transformNormalToView, uniform, If, Return
+  mx_fractal_noise_float, mod, vec3, float, rotate, cos, sin, 
+  normalize, color, mix, cross, transformNormalToView, uniform, positionWorldDirection, smoothstep
 } from 'three/tsl';
 
 import { scene } from '../wgpu_main.mjs'
@@ -10,8 +11,12 @@ import { scene } from '../wgpu_main.mjs'
 import { settings } from '../../../connect/settings.js';
 import { activeObjex } from '../wgpu_locations.js';
 
+import { planet } from "tsl-textures";
+
 
 const isEnabled = uniform(1);
+
+const getRandomFloat = (min, max) => Math.random() * (max - min) + min;
 
 export function toggleEnabled(enabled) {
   isEnabled = enabled;
@@ -155,4 +160,99 @@ if (locationData.eventData.includes("type2")) {
     }
   }
 
+}
+
+
+export function CreatePlanet (options) {
+
+  const geo = new THREE.SphereGeometry(8,32);
+  const mat = new THREE.MeshStandardNodeMaterial();
+  const planetMesh = new THREE.Mesh(geo, mat);
+
+  // if (!options.locationTags && !options.locationTags.includes("random")) {
+
+    mat.colorNode = planet ( {
+      scale: getRandomFloat(1.5,3),
+      iterations: 5,
+      levelSea: getRandomFloat(.1,.4),
+      levelMountain: getRandomFloat(.3, .9),
+      balanceWater: getRandomFloat(.15, .5),
+      balanceSand: getRandomFloat(0.1,0.5),
+      balanceSnow: getRandomFloat(0.2,0.9),
+      // colorDeep: color(range(new THREE.Color(0x000000), new THREE.Color(0xffffff))),
+      // colorShallow: color(range(new THREE.Color(0x000000), new THREE.Color(0xffffff))),
+      // colorBeach: color(range(new THREE.Color(0x000000), new THREE.Color(0xffffff))),
+      // colorGrass: color(range(new THREE.Color(0x000000), new THREE.Color(0xffffff))),
+      // colorForest: color(range(new THREE.Color(0x000000), new THREE.Color(0xffffff))),
+      // colorSnow: color(range(new THREE.Color(0x000000), new THREE.Color(0xffffff))),
+
+    colorDeep: new THREE.Color( Math.random() * 0xfff000),
+    colorShallow: new THREE.Color( Math.random() * 0xffffff),
+    colorBeach: new THREE.Color( Math.random() * 0xffffff),
+    colorGrass: new THREE.Color( Math.random() * 0xffffff),
+    colorForest: new THREE.Color( Math.random() * 0xffffff),
+    colorSnow: new THREE.Color( Math.random() * 0xffffff),
+      seed: 0
+    } );
+
+    // Math.random() * 0xffffff
+
+  // }
+  // mat.colorNode = planet ( {
+  //   scale: 2,
+  //   iterations: 5,
+  //   levelSea: 0.3,
+  //   levelMountain: 0.7,
+  //   balanceWater: 0.3,
+  //   balanceSand: 0.2,
+  //   balanceSnow: 0.8,
+  //   colorDeep: new THREE.Color(4948895),
+  //   colorShallow: new THREE.Color(12642550),
+  //   colorBeach: new THREE.Color(16776680),
+  //   colorGrass: new THREE.Color(8772274),
+  //   colorForest: new THREE.Color(30720),
+  //   colorSnow: new THREE.Color(16318463),
+	//   seed: 0
+  // } );
+
+  scene.add(planetMesh);
+
+  CreateNebula(); 
+}
+
+export function CreateNebula() {
+const nebulaMaterial = new THREE.MeshBasicNodeMaterial({
+  side: THREE.BackSide,
+  depthWrite: false
+});
+
+const nebulaShader = Fn(() => {
+  const dir = positionWorldDirection;
+  
+  // Large-scale gas clouds with subtle time drift
+  const baseNoise = mx_fractal_noise_float(dir.mul(4.0).add(time.mul(0.02)), 4, 2.0, 0.5);
+  
+  // Fine filament details using domain warping
+  const warp = mx_fractal_noise_float(dir.mul(2.0).add(baseNoise), 3, 2.0, 0.5);
+  const density = smoothstep(0.1, 0.85, baseNoise.mul(0.6).add(warp.mul(0.4)));
+
+  // Blend deep space, outer dust, and bright core colors
+  const spaceColor = color( Math.random() * 0x03050a * .1);
+  const outerDust = color( Math.random() * 0xffff00);
+  const innerCore = color( Math.random() * 0xffffff);
+
+  //   const spaceColor = color(0x03050a);
+  // const outerDust = color(0x1b3b6f);
+  // const innerCore = color(0xd946ef);
+
+  const nebulaColor = mix(outerDust, innerCore, smoothstep(0.2, 0.9, warp));
+  return mix(spaceColor, nebulaColor, density);
+});
+
+nebulaMaterial.colorNode = nebulaShader();
+
+scene.environmentNode = nebulaMaterial.colorNode;
+const skydome = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 32), nebulaMaterial);
+
+scene.add(skydome);
 }
