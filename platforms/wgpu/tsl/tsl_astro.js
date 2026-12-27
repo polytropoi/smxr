@@ -166,9 +166,9 @@ if (locationData.eventData.includes("type2")) {
 
 export function CreatePlanet (options) {
 
-  CreateSystem();
+  // CreateSystem();
 
-  return;
+  // return;
 
   const planetGeo = new THREE.SphereGeometry(8,32);
   const atmosGeo = new THREE.SphereGeometry(8.1,32);
@@ -198,8 +198,25 @@ export function CreatePlanet (options) {
         colorC: new THREE.Color(Math.random() * 11509968),
         seed: 0
       } );
+    } else if (options && options.planetType && options.planetType == "Earthlike") {
+        planetMat.colorNode = planet ( {
+          scale: 2,
+          iterations: 5,
+          levelSea: 0.3,
+          levelMountain: 0.7,
+          balanceWater: 0.3,
+          balanceSand: 0.2,
+          balanceSnow: 0.8,
+          colorDeep: new THREE.Color(4948895),
+          colorShallow: new THREE.Color(12642550),
+          colorBeach: new THREE.Color(16776680),
+          colorGrass: new THREE.Color(8772274),
+          colorForest: new THREE.Color(30720),
+          colorSnow: new THREE.Color(16318463),
+          seed: 0
+        } );
     } else {
-      planetMat.colorNode = planet ( {
+      planetMat.colorNode = planet ( { //random
         scale: getRandomFloat(.1,3),
         iterations: 5,
         levelSea: getRandomFloat(.1,.4),
@@ -217,34 +234,11 @@ export function CreatePlanet (options) {
       } );
     }
 
-
-    // Math.random() * 0xffffff
-
-  // }
-  // mat.colorNode = planet ( {
-  //   scale: 2,
-  //   iterations: 5,
-  //   levelSea: 0.3,
-  //   levelMountain: 0.7,
-  //   balanceWater: 0.3,
-  //   balanceSand: 0.2,
-  //   balanceSnow: 0.8,
-  //   colorDeep: new THREE.Color(4948895),
-  //   colorShallow: new THREE.Color(12642550),
-  //   colorBeach: new THREE.Color(16776680),
-  //   colorGrass: new THREE.Color(8772274),
-  //   colorForest: new THREE.Color(30720),
-  //   colorSnow: new THREE.Color(16318463),
-	//   seed: 0
-  // } );
-
-
-
   // 1. Dot product is 1 when facing camera, 0 at silhouette edges
   const viewDot = normalView.dot(positionViewDirection).clamp();
 
   // 2. Invert and sharpen falloff with .pow()
-  const fresnelFactor = viewDot.oneMinus().pow(3.0);
+  const fresnelFactor = viewDot.oneMinus().pow(2.0);
 
   // 3. Output color with Fresnel alpha
   atmosMat.colorNode = vec4(color(Math.random() * 0x6366f1), fresnelFactor.mul(1.5));
@@ -257,8 +251,13 @@ export function CreatePlanet (options) {
   const rotationAngles = vec3(0, timedSpeed, 0);
   planetMat.positionNode = rotate(positionLocal, rotationAngles);
 
-  CreateStarfield();
-  CreateNebula(); 
+  if (options && options.planetParent) {
+    planetParent.attach(planetMesh);
+  } else {
+    CreateStarfield();
+    CreateNebula(); 
+  }
+
 }
 
 export function CreateSystem(options) {
@@ -288,6 +287,9 @@ const sunColor = Fn(() => {
 
   // Multiply > 1.0 to drive HDR bloom post-processing
   return surfaceColor.mul(1.8).add(rimGlow);
+
+  CreateStarfield();
+  CreateNebula(); 
 });
 
 sunMaterial.colorNode = sunColor();
@@ -299,7 +301,13 @@ const sunMesh = new THREE.Mesh(
 
 scene.add(sunMesh);
 const planetParent = new THREE.Object3D();
+
 scene.add(planetParent);
+const light = new THREE.PointLight( 0xff0000, 20, 500, 1 );    
+
+scene.add(light);
+CreateNebula();
+CreateStarfield();
 
 
 }
@@ -310,6 +318,7 @@ const nebulaMaterial = new THREE.MeshStandardNodeMaterial({
   depthWrite: false,
   transparent: true,
   blending: THREE.AdditiveBlending
+    // blending: THREE.MultiplyBlending
 
 });
 
