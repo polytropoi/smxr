@@ -15,6 +15,8 @@ import { activeObjex } from '../wgpu_locations.js';
 
 import { planet, gasGiant } from "tsl-textures";
 
+import gsap from '/main/js/gsap/index.js';
+
 
 const isEnabled = uniform(1);
 
@@ -165,11 +167,8 @@ if (locationData.eventData.includes("type2")) {
 }
 
 
-export function CreatePlanet (options, parent) {
+export function CreatePlanet (options) {
 
-  // CreateSystem();
-
-  // return;
 
   const planetGeo = new THREE.SphereGeometry(2,128,64);
   const atmosGeo = new THREE.SphereGeometry(2.05,128,64);
@@ -248,7 +247,7 @@ export function CreatePlanet (options, parent) {
   planetMesh.add(atmosMesh);
   scene.add(planetMesh);
 
-  const spinAngles = vec3(0, time.mul(0.01), 0);
+  const spinAngles = vec3(0, time.mul(0.1), 0);
 
   const displace = Fn(([pos]) => {
     const radialDir = normalize(pos);
@@ -286,10 +285,31 @@ planetMat.normalNode = transformNormalToView(normalize(vNormal)); //so the light
 
 atmosMat.normalMode = transformNormalToView(normalize(vNormal));
 
-  if (options && options.planetParent) {
+if (options && options.planetParent) {
     options.planetParent.add(planetMesh);
     planetMesh.position.set(0,0,20);
 
+    gsap.to(options.planetParent.rotation, {
+      y: "+=" + (Math.PI * 2),
+      duration: 30,
+      repeat: -1,
+      ease: "none" // Linear ease prevents speed-up/slow-down between loops
+    });
+
+    const curve = new THREE.EllipseCurve(
+      0, 0,
+      20, 20,
+      0, 2 * Math.PI,
+      false,
+      0
+    );
+    const points = curve.getPoints( 50 );
+    const geometry = new THREE.BufferGeometry().setFromPoints( points );
+    geometry.rotateX(-Math.PI / 2);
+    const material = new THREE.LineBasicMaterial( { color: 0xff0000 } );
+    // Create the final object to add to the scene
+    const ellipse = new THREE.Line( geometry, material );
+    scene.add(ellipse);
   } else {
     CreateStarfield();
     CreateNebula(); 
@@ -337,17 +357,17 @@ const sunMesh = new THREE.Mesh(
 );
 
 scene.add(sunMesh);
-const ppGeo = new THREE.BoxGeometry(.1,.1,.1);
-const ppMat = new THREE.MeshBasicNodeMaterial();
+// const ppGeo = new THREE.BoxGeometry(.1,.1,.1);
+// const ppMat = new THREE.MeshBasicNodeMaterial();
 
-const planetParent = new THREE.Mesh(ppGeo, ppMat);
+// const planetParent = new THREE.Mesh(ppGeo, ppMat);
 
+const planetParent = new THREE.Group();
 
-
-const speed = Math.random();
-const timedSpeed = time.mul(speed);
-const rotationAngles = vec3(0, timedSpeed, 0);
-ppMat.positionNode = rotate(positionLocal, rotationAngles);
+// const speed = Math.random();
+// const timedSpeed = time.mul(speed);
+// const rotationAngles = vec3(0, timedSpeed, 0);
+// ppMat.positionNode = rotate(positionLocal, rotationAngles);
 
 scene.add(planetParent);
 const planetLocationData = {};
