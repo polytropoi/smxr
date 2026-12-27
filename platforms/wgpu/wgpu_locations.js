@@ -10,7 +10,7 @@ import {SceneObject, sceneObjects} from './wgpu_actions.js';
 
 import {Animations} from './wgpu_anims.js';
 
-import { CreateAsteroidField, CreatePlanet } from './tsl/tsl_astro.js';
+import { CreateAsteroidField, CreatePlanet, CreateSolarSystem } from './tsl/tsl_astro.js';
 
 import {getWebcamVideo, ScenePicture, triggerAudioController} from './wgpu_media.js';
 
@@ -1352,14 +1352,25 @@ async function CreateDefaultLocationMarker(locationData) { //use default model o
             }
             if (locationData.locationTags && locationData.locationTags.includes("planet")) {
                 const random = Math.random();
-                if (random > .7) {
-                    locationData.planetType = "GasGiant";
+                if (locationData.locationTags.includes("Earthlike")) {
+                    locationData.planetType = "Earthlike"
+                } else if (locationData.locationTags.includes("GasGiant")) {
+                    locationData.planetType = "GasGiant"
                 } else {
-                    //meh
+                    if (random > .7) {
+                        locationData.planetType = "GasGiant";
+                    } else if (random < .5) {
+                        locationData.planetType = "Earthlike";
+                    } else {
+                        // if (locationData)
+                        //hrm, locationData.eventdata has object?
+                    }
                 }
                 // locationData.planetType = 
-
                 CreatePlanet(locationData);
+            }
+            if (locationData.locationTags && locationData.locationTags.includes("solar system")) {
+                CreateSolarSystem(locationData);
             }
         }
         if (model) {

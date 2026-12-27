@@ -1,10 +1,11 @@
 
 import * as THREE from 'three/webgpu';
 import { 
-  acos, cameraPosition, clamp, dot, Fn, positionLocal, positionWorld, normalLocal, time, range, 
+  acos, abs, cameraPosition, clamp, dot, dFdx, dFdy, Fn, positionLocal, positionView, 
+  normalLocal, tangentLocal, bitangentLocal, time, range, select, mx_noise_float,
   mx_fractal_noise_float, mod, pow, vec3, vec4, float, rotate, cos, sin, uv,
   normalize, color, mix, cross, transformNormalToView, uniform, distance,
-  positionWorldDirection, smoothstep, normalView, positionViewDirection
+  positionWorldDirection, smoothstep, normalView, positionViewDirection, varying
 } from 'three/tsl';
 
 import { scene } from '../wgpu_main.mjs'
@@ -164,21 +165,21 @@ if (locationData.eventData.includes("type2")) {
 }
 
 
-export function CreatePlanet (options) {
+export function CreatePlanet (options, parent) {
 
   // CreateSystem();
 
   // return;
 
-  const planetGeo = new THREE.SphereGeometry(8,32);
-  const atmosGeo = new THREE.SphereGeometry(8.1,32);
+  const planetGeo = new THREE.SphereGeometry(2,128,64);
+  const atmosGeo = new THREE.SphereGeometry(2.05,128,64);
 
   const planetMat = new THREE.MeshStandardNodeMaterial();
 
   // const atmosMat = new THREE.MeshStandardNodeMaterial();
 
 
-  const atmosMat = new THREE.MeshBasicNodeMaterial({
+  const atmosMat = new THREE.MeshStandardNodeMaterial({
     transparent: true,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
@@ -240,19 +241,55 @@ export function CreatePlanet (options) {
   // 2. Invert and sharpen falloff with .pow()
   const fresnelFactor = viewDot.oneMinus().pow(2.0);
 
-  // 3. Output color with Fresnel alpha
-  atmosMat.colorNode = vec4(color(Math.random() * 0x6366f1), fresnelFactor.mul(1.5));
 
+  // 3. Output color with Fresnel alpha
+  atmosMat.colorNode = vec4(color(0x6366f1), fresnelFactor.mul(1.5));
+  // atmosMat.normalNode = normalize(cross(dFdx(positionView), dFdy(positionView))); //lighting fix?
   planetMesh.add(atmosMesh);
   scene.add(planetMesh);
 
-  const speed = Math.random() * .1;
-  const timedSpeed = time.mul(speed);
-  const rotationAngles = vec3(0, timedSpeed, 0);
-  planetMat.positionNode = rotate(positionLocal, rotationAngles);
+  const spinAngles = vec3(0, time.mul(0.01), 0);
+
+  const displace = Fn(([pos]) => {
+    const radialDir = normalize(pos);
+    // const elevation = mx_noise_float(pos.mul(2.5).add(time)).mul(0.2);
+    const elevation = 1;
+    return pos.add(radialDir.mul(elevation));
+  });
+
+const vNormal = varying(vec3(), 'vNormal');
+
+planetMat.positionNode = Fn(() => { //need to spin this way instead of simple rotate to smooth the normals for reflection, pixelated otherwise fsr
+  const epsilon = float(0.001);
+  const n = normalize(normalLocal);
+
+  // Seamless tangent/bitangent basis on a sphere
+  const refAxis = select(abs(n.y).greaterThan(0.999), vec3(1, 0, 0), vec3(0, 1, 0));
+  const tangent = normalize(cross(refAxis, n));
+  const bitangent = cross(n, tangent);
+
+  // Sample displaced surface before rotation
+  const p0 = displace(positionLocal);
+  const pTangent = displace(positionLocal.add(tangent.mul(epsilon)));
+  const pBitangent = displace(positionLocal.add(bitangent.mul(epsilon)));
+
+  const localNormal = normalize(cross(pTangent.sub(p0), pBitangent.sub(p0)));
+
+  // Rotate BOTH the final normal and final position by the exact same Euler angles
+  vNormal.assign(rotate(localNormal, spinAngles));
+
+  return rotate(p0, spinAngles);
+})();
+
+// transformNormalToView automatically rotates the local normal by the mesh's rotation
+planetMat.normalNode = transformNormalToView(normalize(vNormal)); //so the lighting is correct
+
+atmosMat.normalMode = transformNormalToView(normalize(vNormal));
 
   if (options && options.planetParent) {
-    planetParent.attach(planetMesh);
+    options.planetParent.add(planetMesh);
+    planetMesh.position.set(0,0,20);
+
   } else {
     CreateStarfield();
     CreateNebula(); 
@@ -260,7 +297,7 @@ export function CreatePlanet (options) {
 
 }
 
-export function CreateSystem(options) {
+export function CreateSolarSystem(options) {
 
 const sunMaterial = new THREE.MeshBasicNodeMaterial();
 
@@ -295,15 +332,29 @@ const sunColor = Fn(() => {
 sunMaterial.colorNode = sunColor();
 
 const sunMesh = new THREE.Mesh(
-  new THREE.SphereGeometry(2, 64, 64),
+  new THREE.SphereGeometry(5, 64, 64),
   sunMaterial
 );
 
 scene.add(sunMesh);
-const planetParent = new THREE.Object3D();
+const ppGeo = new THREE.BoxGeometry(.1,.1,.1);
+const ppMat = new THREE.MeshBasicNodeMaterial();
+
+const planetParent = new THREE.Mesh(ppGeo, ppMat);
+
+
+
+const speed = Math.random();
+const timedSpeed = time.mul(speed);
+const rotationAngles = vec3(0, timedSpeed, 0);
+ppMat.positionNode = rotate(positionLocal, rotationAngles);
 
 scene.add(planetParent);
-const light = new THREE.PointLight( 0xff0000, 20, 500, 1 );    
+const planetLocationData = {};
+planetLocationData.planetParent = planetParent;
+CreatePlanet(planetLocationData);
+
+const light = new THREE.PointLight( 0xff0000, 50, 500, .2 );    
 
 scene.add(light);
 CreateNebula();
@@ -333,7 +384,7 @@ const nebulaShader = Fn(() => {
   const density = smoothstep(0.1, 0.85, baseNoise.mul(0.6).add(warp.mul(0.4)));
 
   // Blend deep space, outer dust, and bright core colors
-  const spaceColor = color( Math.random() * 0x03050a * .1);
+  const spaceColor = color( Math.random() * 0x03050a * .1); //darker
   const outerDust = color( Math.random() * 0x1b3b6f);
   const innerCore = color( Math.random() * 0xd946ef);
 
