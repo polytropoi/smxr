@@ -22,6 +22,14 @@ const isEnabled = uniform(1);
 
 const getRandomFloat = (min, max) => Math.random() * (max - min) + min;
 
+function getRandomIntInclusive(min, max) {
+  const minCeiled = Math.ceil(min);
+  const maxFloored = Math.floor(max);
+  return Math.floor(Math.random() * (maxFloored - minCeiled + 1) + minCeiled);
+}
+
+let lastOrbit = 10;
+
 export function toggleEnabled(enabled) {
   isEnabled = enabled;
 }
@@ -89,7 +97,7 @@ if (locationData.eventData.includes("type2")) {
 
     // 2. Per-Instance GPU Randomization (Zero CPU matrix overhead)
     const instanceOffset = range(vec3(-180, -125, -180), vec3(180, 125, 180));
-    const instanceScale = range(0.1, 2.5);
+    const instanceScale = range(0.01, 0.5);
     const instanceSeed = range(0, 100);
     const orbitSpeed = range(0.01, 0.1);
 
@@ -170,13 +178,28 @@ if (locationData.eventData.includes("type2")) {
 export function CreatePlanet (options) {
 
 
-  const planetGeo = new THREE.SphereGeometry(2,128,64);
-  const atmosGeo = new THREE.SphereGeometry(2.05,128,64);
+  let planetIndex = 1;
+  if (options.planetIndex) {
+      planetIndex = options.planetIndex;
+  }
+
+  let planetRadius = 2;
+  let atmosRadius = 2.05;
+  let orbitRadius = 10; //unused if single
+  if (options.planetIndex) {
+    orbitRadius = ((planetIndex + 10) * (.25 + (Math.random()))) + lastOrbit;
+    lastOrbit = orbitRadius;
+    planetRadius = (Math.random() * (orbitRadius * .01)) + (orbitRadius * .01);
+    atmosRadius = planetRadius + .05;
+  }
+  const planetGeo = new THREE.SphereGeometry(planetRadius,128,64);
+  
+  const atmosGeo = new THREE.SphereGeometry(atmosRadius,128,64);
 
   const planetMat = new THREE.MeshStandardNodeMaterial();
 
   // const atmosMat = new THREE.MeshStandardNodeMaterial();
-
+  console.log("tryna createplanet " + options.planetIndex);
 
   const atmosMat = new THREE.MeshStandardNodeMaterial({
     transparent: true,
@@ -186,7 +209,7 @@ export function CreatePlanet (options) {
   });
   const planetMesh = new THREE.Mesh(planetGeo, planetMat);
     const atmosMesh = new THREE.Mesh(atmosGeo, atmosMat);
-
+      
   // if (!options.locationTags && !options.locationTags.includes("random")) {
     if (options && options.planetType && options.planetType == "GasGiant") {
         planetMat.colorNode = gasGiant ( {
@@ -216,22 +239,53 @@ export function CreatePlanet (options) {
           seed: 0
         } );
     } else {
-      planetMat.colorNode = planet ( { //random
-        scale: getRandomFloat(.1,3),
-        iterations: 5,
-        levelSea: getRandomFloat(.1,.4),
-        levelMountain: getRandomFloat(.3, .9),
-        balanceWater: getRandomFloat(.1, .95),
-        balanceSand: getRandomFloat(0.1,0.5),
-        balanceSnow: getRandomFloat(0.2,0.9),
-        colorDeep: new THREE.Color( Math.random() * 0xfff000),
-        colorShallow: new THREE.Color( Math.random() * 0xffffff),
-        colorBeach: new THREE.Color( Math.random() * 0xffffff),
-        colorGrass: new THREE.Color( Math.random() * 0xffffff),
-        colorForest: new THREE.Color( Math.random() * 0xffffff),
-        colorSnow: new THREE.Color( Math.random() * 0xffffff),
-        seed: 0
-      } );
+      const random = Math.random();
+      if (random > .7) {
+          planetMat.colorNode = gasGiant ( {
+          scale: .5,
+          turbulence: 0.3,
+          blur: 0.6,
+          colorA: new THREE.Color(Math.random() * 16775408),
+          colorB: new THREE.Color(Math.random() * 15788208),
+          colorC: new THREE.Color(Math.random() * 11509968),
+          seed: 0
+        } );
+      } else if (random < .2) {
+       planetMat.colorNode = planet ( {
+          scale: 2,
+          iterations: 5,
+          levelSea: 0.3,
+          levelMountain: 0.7,
+          balanceWater: 0.3,
+          balanceSand: 0.2,
+          balanceSnow: 0.8,
+          colorDeep: new THREE.Color(4948895),
+          colorShallow: new THREE.Color(12642550),
+          colorBeach: new THREE.Color(16776680),
+          colorGrass: new THREE.Color(8772274),
+          colorForest: new THREE.Color(30720),
+          colorSnow: new THREE.Color(16318463),
+          seed: 0
+        } );
+
+      } else {
+        planetMat.colorNode = planet ( { //random
+          scale: getRandomFloat(.1,3),
+          iterations: 5,
+          levelSea: getRandomFloat(.1,.4),
+          levelMountain: getRandomFloat(.3, .9),
+          balanceWater: getRandomFloat(.1, .95),
+          balanceSand: getRandomFloat(0.1,0.5),
+          balanceSnow: getRandomFloat(0.2,0.9),
+          colorDeep: new THREE.Color( Math.random() * 0xfff000),
+          colorShallow: new THREE.Color( Math.random() * 0xffffff),
+          colorBeach: new THREE.Color( Math.random() * 0xffffff),
+          colorGrass: new THREE.Color( Math.random() * 0xffffff),
+          colorForest: new THREE.Color( Math.random() * 0xffffff),
+          colorSnow: new THREE.Color( Math.random() * 0xffffff),
+          seed: 0
+        } );
+      }
     }
 
   // 1. Dot product is 1 when facing camera, 0 at silhouette edges
@@ -240,12 +294,12 @@ export function CreatePlanet (options) {
   // 2. Invert and sharpen falloff with .pow()
   const fresnelFactor = viewDot.oneMinus().pow(2.0);
 
-
   // 3. Output color with Fresnel alpha
   atmosMat.colorNode = vec4(color(0x6366f1), fresnelFactor.mul(1.5));
   // atmosMat.normalNode = normalize(cross(dFdx(positionView), dFdy(positionView))); //lighting fix?
-  planetMesh.add(atmosMesh);
+
   scene.add(planetMesh);
+  scene.add(atmosMesh);
 
   const spinAngles = vec3(0, time.mul(0.1), 0);
 
@@ -286,19 +340,23 @@ planetMat.normalNode = transformNormalToView(normalize(vNormal)); //so the light
 atmosMat.normalMode = transformNormalToView(normalize(vNormal));
 
 if (options && options.planetParent) {
+    
     options.planetParent.add(planetMesh);
-    planetMesh.position.set(0,0,20);
+    options.planetParent.add(atmosMesh);
+    planetMesh.position.set(0,0,orbitRadius);
 
+   
+    const speed = getRandomIntInclusive (50,500);
     gsap.to(options.planetParent.rotation, {
       y: "+=" + (Math.PI * 2),
-      duration: 30,
+      duration: speed,
       repeat: -1,
       ease: "none" // Linear ease prevents speed-up/slow-down between loops
     });
 
     const curve = new THREE.EllipseCurve(
       0, 0,
-      20, 20,
+      orbitRadius, orbitRadius,
       0, 2 * Math.PI,
       false,
       0
@@ -306,7 +364,7 @@ if (options && options.planetParent) {
     const points = curve.getPoints( 50 );
     const geometry = new THREE.BufferGeometry().setFromPoints( points );
     geometry.rotateX(-Math.PI / 2);
-    const material = new THREE.LineBasicMaterial( { color: 0xff0000 } );
+    const material = new THREE.LineBasicMaterial( { color: 0xff0000} );
     // Create the final object to add to the scene
     const ellipse = new THREE.Line( geometry, material );
     scene.add(ellipse);
@@ -319,68 +377,67 @@ if (options && options.planetParent) {
 
 export function CreateSolarSystem(options) {
 
-const sunMaterial = new THREE.MeshBasicNodeMaterial();
+  const sunMaterial = new THREE.MeshBasicNodeMaterial();
 
-const sunColor = Fn(() => {
-  // 1. Animated 3D coordinates for surface plasma
-  const flowPos = positionLocal.mul(3.0).add(vec3(0.0, time.mul(0.15), time.mul(0.1)));
+  const sunColor = Fn(() => {
+    // 1. Animated 3D coordinates for surface plasma
+    const flowPos = positionLocal.mul(3.0).add(vec3(0.0, time.mul(0.15), time.mul(0.1)));
 
-  // 2. Multi-octave fractal noise for solar granulation and flares
-  const plasma = mx_fractal_noise_float(flowPos, 5, 2.0, 0.5, 1.0);
-  const normalizedNoise = plasma.mul(0.5).add(0.5); // Map [-1, 1] -> [0, 1]
+    // 2. Multi-octave fractal noise for solar granulation and flares
+    const plasma = mx_fractal_noise_float(flowPos, 5, 2.0, 0.5, 1.0);
+    const normalizedNoise = plasma.mul(0.5).add(0.5); // Map [-1, 1] -> [0, 1]
 
-  // 3. Temperature color ramp (dark sunspots -> orange -> white-hot core)
-  const darkSpot = vec3(0.35, 0.04, 0.0);
-  const midOrange = vec3(1.0, 0.35, 0.02);
-  const hotCore = vec3(1.0, 0.95, 0.75);
+    // 3. Temperature color ramp (dark sunspots -> orange -> white-hot core)
+    const darkSpot = vec3(0.35, 0.04, 0.0);
+    const midOrange = vec3(1.0, 0.35, 0.02);
+    const hotCore = vec3(1.0, 0.95, 0.75);
 
-  const baseRamp = mix(darkSpot, midOrange, clamp(normalizedNoise.mul(1.6), 0.0, 1.0));
-  const surfaceColor = mix(baseRamp, hotCore, pow(normalizedNoise, 3.0));
+    const baseRamp = mix(darkSpot, midOrange, clamp(normalizedNoise.mul(1.6), 0.0, 1.0));
+    const surfaceColor = mix(baseRamp, hotCore, pow(normalizedNoise, 3.0));
 
-  // 4. Fresnel rim glow & limb darkening
-  const viewDot = clamp(dot(normalView, positionViewDirection), 0.0, 1.0);
-  const fresnel = pow(float(1.0).sub(viewDot), 3.0);
-  const rimGlow = vec3(1.0, 0.5, 0.1).mul(fresnel).mul(2.5);
+    // 4. Fresnel rim glow & limb darkening
+    const viewDot = clamp(dot(normalView, positionViewDirection), 0.0, 1.0);
+    const fresnel = pow(float(1.0).sub(viewDot), 3.0);
+    const rimGlow = vec3(1.0, 0.5, 0.1).mul(fresnel).mul(2.5);
 
-  // Multiply > 1.0 to drive HDR bloom post-processing
-  return surfaceColor.mul(1.8).add(rimGlow);
+    // Multiply > 1.0 to drive HDR bloom post-processing
+    return surfaceColor.mul(1.8).add(rimGlow);
 
+    // CreateStarfield();
+    // CreateNebula(); 
+  });
+
+  sunMaterial.colorNode = sunColor();
+
+  const sunMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(5, 64, 64),
+    sunMaterial
+  );
+
+  scene.add(sunMesh);
+
+  const light = new THREE.PointLight( 0xff0000, 50, 500, 1 );    
+
+  scene.add(light);
+  CreateNebula();
   CreateStarfield();
-  CreateNebula(); 
-});
 
-sunMaterial.colorNode = sunColor();
+  const numberOfPlanets = getRandomIntInclusive(1,15);
 
-const sunMesh = new THREE.Mesh(
-  new THREE.SphereGeometry(5, 64, 64),
-  sunMaterial
-);
+  for (let i = 0; i < numberOfPlanets; i++) {
 
-scene.add(sunMesh);
-// const ppGeo = new THREE.BoxGeometry(.1,.1,.1);
-// const ppMat = new THREE.MeshBasicNodeMaterial();
+    const planetParent = new THREE.Group();
+    planetParent.name = "planet " + i; 
+    scene.add(planetParent);
+    const planetLocationData = {};
 
-// const planetParent = new THREE.Mesh(ppGeo, ppMat);
+    planetLocationData.planetParent = planetParent;
+    planetLocationData.planetIndex = i;
 
-const planetParent = new THREE.Group();
+    console.log("tryna createplanet " + i);
+    CreatePlanet(planetLocationData);
 
-// const speed = Math.random();
-// const timedSpeed = time.mul(speed);
-// const rotationAngles = vec3(0, timedSpeed, 0);
-// ppMat.positionNode = rotate(positionLocal, rotationAngles);
-
-scene.add(planetParent);
-const planetLocationData = {};
-planetLocationData.planetParent = planetParent;
-CreatePlanet(planetLocationData);
-
-const light = new THREE.PointLight( 0xff0000, 50, 500, .2 );    
-
-scene.add(light);
-CreateNebula();
-CreateStarfield();
-
-
+  }
 }
 
 export function CreateNebula() {
