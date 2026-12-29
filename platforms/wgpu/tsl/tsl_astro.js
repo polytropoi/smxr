@@ -28,7 +28,7 @@ function getRandomIntInclusive(min, max) {
   return Math.floor(Math.random() * (maxFloored - minCeiled + 1) + minCeiled);
 }
 
-let lastOrbit = 10;
+let lastOrbit = 5;
 
 export function toggleEnabled(enabled) {
   isEnabled = enabled;
@@ -178,23 +178,39 @@ if (locationData.eventData.includes("type2")) {
 export function CreatePlanet (options) {
 
 
-  let planetIndex = 1;
-  if (options.planetIndex) {
-      planetIndex = options.planetIndex;
-  }
+  let planetIndex, planetRadius, atmosRadius, orbitRadius;
 
-  let planetRadius = 2;
-  let atmosRadius = 2.05;
-  let orbitRadius = 10; //unused if single
+  // if (options.planetIndex) {
+  //     planetIndex = options.planetIndex;
+  // }
+;
+  // let planetRadius = .1;
+  // let atmosRadius = .105;
+  // let orbitRadius = 10; //unused if single
   if (options.planetIndex) {
-    orbitRadius = ((planetIndex + 10) * (.25 + (Math.random()))) + lastOrbit;
+    planetIndex = options.planetIndex;
+    // const randomOrbit = Math.random();
+    // orbitRadius = ((planetIndex + 10) * (.25 + randomOrbit)) + lastOrbit;
+
+    const randomOrbitAU = getRandomFloat(.1, 5);
+    orbitRadius = (planetIndex) + Math.random() + randomOrbitAU + lastOrbit;
     lastOrbit = orbitRadius;
-    planetRadius = (Math.random() * (orbitRadius * .01)) + (orbitRadius * .01);
-    atmosRadius = planetRadius + .05;
+
+    // const randomPlanetRadius = Math.random();
+    const randomPlanetRadius = getRandomFloat(.1, orbitRadius * .05);
+    // planetRadius = (randomPlanetRadius * (orbitRadius * .01)) + (orbitRadius * .01);
+    planetRadius = randomPlanetRadius;
+    // atmosRadius = (randomPlanetRadius * (orbitRadius * .01)) + (orbitRadius * .01) + .02;
+    // atmosRadius = planetRadius * 1.05;
+    console.log("planetIndex " + planetIndex + " radius " + planetRadius + " atmos " + atmosRadius);
+
+
+  } else {
+
   }
-  const planetGeo = new THREE.SphereGeometry(planetRadius,128,64);
+  const planetGeo = new THREE.SphereGeometry(1,128,64);
   
-  const atmosGeo = new THREE.SphereGeometry(atmosRadius,128,64);
+  const atmosGeo = new THREE.SphereGeometry(1,128,64);
 
   const planetMat = new THREE.MeshStandardNodeMaterial();
 
@@ -208,7 +224,15 @@ export function CreatePlanet (options) {
     side: THREE.FrontSide, // Use THREE.BackSide on a slightly scaled-up mesh for an outer halo
   });
   const planetMesh = new THREE.Mesh(planetGeo, planetMat);
-    const atmosMesh = new THREE.Mesh(atmosGeo, atmosMat);
+  const atmosMesh = new THREE.Mesh(atmosGeo, atmosMat);
+  planetMesh.castShadow = true;
+  planetMesh.receiveShadow = true;
+  // atmosMesh.castShadow = true;
+  // atmosMesh.receiveShadow = true
+  // planetMesh.add(atmosMesh);
+
+  // planetMesh.scale.set(planetRadius,planetRadius,planetRadius);
+  // atmosMesh.scale.set(atmosRadius, atmosRadius, atmosRadius);
       
   // if (!options.locationTags && !options.locationTags.includes("random")) {
     if (options && options.planetType && options.planetType == "GasGiant") {
@@ -298,8 +322,8 @@ export function CreatePlanet (options) {
   atmosMat.colorNode = vec4(color(0x6366f1), fresnelFactor.mul(1.5));
   // atmosMat.normalNode = normalize(cross(dFdx(positionView), dFdy(positionView))); //lighting fix?
 
-  scene.add(planetMesh);
-  scene.add(atmosMesh);
+  // scene.add(planetMesh);
+  // scene.add(atmosMesh);
 
   const spinAngles = vec3(0, time.mul(0.1), 0);
 
@@ -339,38 +363,78 @@ planetMat.normalNode = transformNormalToView(normalize(vNormal)); //so the light
 
 atmosMat.normalMode = transformNormalToView(normalize(vNormal));
 
-if (options && options.planetParent) {
+if (options && options.planetIndex && options.planetParent) {
     
-    options.planetParent.add(planetMesh);
-    options.planetParent.add(atmosMesh);
-    planetMesh.position.set(0,0,orbitRadius);
 
-   
-    const speed = getRandomIntInclusive (50,500);
+    // planetMesh.position.set(0,0,orbitRadius);
+    const points = [];
+    const numPoints = 100;
+    const speed = getRandomIntInclusive (50,1000);
+
+
+
+    // const curve = new THREE.EllipseCurve(
+    //   0, 0,
+    //   orbitRadius, orbitRadius,
+    //   0, 2 * Math.PI,
+    //   false,
+    //   0
+    // );
+    // const points = curve.getPoints( 50 );
+    // const geometry = new THREE.BufferGeometry().setFromPoints( points );
+    // // geometry.rotateX(-Math.PI / 2);
+    // const material = new THREE.LineBasicMaterial( { color: 0xff0000} );
+    // // Create the final object to add to the scene
+    // const ellipse = new THREE.Line( geometry, material );
+    // ellipse.rotateX(-Math.PI / 2);
+
+    // scene.add(ellipse);
+
+        // 2. Generate points around the circle (XZ plane)
+    for (let i = 0; i < numPoints; i++) {
+      const angle = (i / numPoints) * Math.PI * 2;
+      points.push(
+        new THREE.Vector3(
+          Math.cos(angle) * orbitRadius,
+          0,
+          Math.sin(angle) * orbitRadius
+        )
+      );
+    }
+
+    // 3. Create a closed Catmull-Rom curve
+    const curve = new THREE.CatmullRomCurve3(points, true); // true = closed loop
+
+    const randomPoint = curve.getPointAt(Math.random());
+    planetMesh.position.set(randomPoint.x, randomPoint.y, randomPoint.z);
+    atmosMesh.position.set(randomPoint.x, randomPoint.y, randomPoint.z);
+    // // planetMesh.add(atmosMesh);
+    // atmosMesh.geometry = planetMesh.geometry.clone(planetMesh);
+    // atmosMesh.material = atmosMat;
+    options.planetParent.add(planetMesh, atmosMesh);
+    planetMesh.scale.set(planetRadius, planetRadius, planetRadius)
+    atmosMesh.scale.set(planetRadius * 2.03, planetRadius * 2.03, planetRadius * 2.03);
     gsap.to(options.planetParent.rotation, {
       y: "+=" + (Math.PI * 2),
       duration: speed,
       repeat: -1,
       ease: "none" // Linear ease prevents speed-up/slow-down between loops
     });
+    // options.planetParent.add(atmosMesh);
 
-    const curve = new THREE.EllipseCurve(
-      0, 0,
-      orbitRadius, orbitRadius,
-      0, 2 * Math.PI,
-      false,
-      0
-    );
-    const points = curve.getPoints( 50 );
-    const geometry = new THREE.BufferGeometry().setFromPoints( points );
-    geometry.rotateX(-Math.PI / 2);
-    const material = new THREE.LineBasicMaterial( { color: 0xff0000} );
-    // Create the final object to add to the scene
-    const ellipse = new THREE.Line( geometry, material );
-    scene.add(ellipse);
+    
+    // atmosMesh.position.set(0,0,0);
+    // atmosMesh.scale.set(1,1,1);
+    // options.planetParent.add(1atmosMesh);
+    const curvePoints = curve.getPoints(100);
+    const geometry = new THREE.BufferGeometry().setFromPoints(curvePoints);
+    const material = new THREE.LineBasicMaterial({ color: 0x00ff00 });
+    const circleLine = new THREE.Line(geometry, material);
+
+    scene.add(circleLine);
   } else {
-    CreateStarfield();
-    CreateNebula(); 
+    // CreateStarfield();
+    // CreateNebula(); 
   }
 
 }
@@ -422,9 +486,9 @@ export function CreateSolarSystem(options) {
   CreateNebula();
   CreateStarfield();
 
-  const numberOfPlanets = getRandomIntInclusive(1,15);
+  const numberOfPlanets = getRandomIntInclusive(1,12);
 
-  for (let i = 0; i < numberOfPlanets; i++) {
+  for (let i = 1; i < numberOfPlanets; i++) {
 
     const planetParent = new THREE.Group();
     planetParent.name = "planet " + i; 
@@ -434,7 +498,7 @@ export function CreateSolarSystem(options) {
     planetLocationData.planetParent = planetParent;
     planetLocationData.planetIndex = i;
 
-    console.log("tryna createplanet " + i);
+    // console.log("tryna createplanet " + planetLocationData.planetIndex);
     CreatePlanet(planetLocationData);
 
   }
@@ -461,7 +525,7 @@ const nebulaShader = Fn(() => {
   const density = smoothstep(0.1, 0.85, baseNoise.mul(0.6).add(warp.mul(0.4)));
 
   // Blend deep space, outer dust, and bright core colors
-  const spaceColor = color( Math.random() * 0x03050a * .1); //darker
+  const spaceColor = color( Math.random() * 0x03050a * .05); //darker
   const outerDust = color( Math.random() * 0x1b3b6f);
   const innerCore = color( Math.random() * 0xd946ef);
 
