@@ -486,7 +486,7 @@ export function CreateSolarSystem(options) {
   CreateNebula();
   CreateStarfield();
 
-  const numberOfPlanets = getRandomIntInclusive(1,12);
+  const numberOfPlanets = getRandomIntInclusive(2,15);
 
   for (let i = 1; i < numberOfPlanets; i++) {
 
