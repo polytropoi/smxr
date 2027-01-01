@@ -31,6 +31,8 @@ import { uiMode, SetUIMode, InitReticle, textContainers, ThreeDeeText, HTMLText,
 
 import {PlayPauseMedia, showDialogPanel} from '../../../connect/dialogs.js';
 
+import {Animations} from './wgpu_anims.js';
+
 // let  = new TransformControls(camera, renderer.domElement);
 // control.attach(objectToTransform);
 
@@ -139,6 +141,8 @@ export function SetPlayerLocation (locationData) {
                 // controlObject.position.set(locationData.x, locationData.y, locationData.z);
                 controls.object.position.set(parseFloat(locationData.x), parseFloat(locationData.y), parseFloat(locationData.z));
                 controls.update();
+            } else {
+                camera.position.set(parseFloat(locationData.x), parseFloat(locationData.y), parseFloat(locationData.z));
             }
         }
         if (cameraMode == "First Person" || cameraMode == "Third Person" || cameraMode == "Mouse Look") {
@@ -609,6 +613,10 @@ export function UpdateControls() {
         // console.log("tryna update fly controls...");
         centerRaycast();
     } else if (settings && controls && cameraMode == "Orbit") { //easy peasy
+        if (controlsPaused) {
+            // console.log(JSON.stringify(cameraWorldPosition));
+            return;
+        }
         controls.update();
         cameraWorldPosition.copy(camera.position);
     } else if (settings && player && cameraMode == "Third Person") { // kinda combines follow cam and orbit control
@@ -1662,7 +1670,14 @@ export function onMouseDown(event) { // on threejs object
   
         //     return;
         // }
-        
+        if (lastRaycastHitObject.userData.locationData.markerType == "planet") {
+                let worldSpacePos = new THREE.Vector3();
+                lastRaycastHitObject.getWorldPosition(worldSpacePos);
+                const planetPos = new THREE.Vector3(worldSpacePos.x, worldSpacePos.y + 5, worldSpacePos.z - 10);
+                const animData = {keytype: "Player Lerp", endpos: planetPos, lookTarget: lastRaycastHitObject}
+                Animations(animData);
+                return;
+            }
             let navAgentInstance = null;
 
             let sOID = lastRaycastHitObject.userData.sceneObjectID;

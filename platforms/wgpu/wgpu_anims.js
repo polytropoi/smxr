@@ -13,7 +13,7 @@ export function Animations (animData) {
     switch (type) {
     
     case "Player Lerp":
-        console.log("trynn do camera move!");
+        console.log("tryna player lerp to " + JSON.stringify(animData.endpos));
         // if (!target) {
         //     target = new THREE.Vector3(0, 3, -10);
         // }
@@ -38,6 +38,42 @@ export function Animations (animData) {
                 },
                 onComplete: () => {
                     PauseControls (false);
+                }
+            });
+        } else { //i.e. it's an orbit / map controller, no player parent
+            PauseControls (true);
+            let endpos = animData.endpos;
+
+            let lookTarget = animData.lookTarget;
+
+            if (!endpos) {
+                endpos = new THREE.Vector3();
+                endpos.x = -15;
+                endpos.y = 20;
+                endpos.z = -10;
+                
+            }
+            gsap.to(camera.position, {
+                x: endpos.x,
+                y: endpos.y,
+                z: endpos.z,
+                duration: 5,
+                ease: "sine.inOut",
+                onUpdate: () => {
+                     let worldSpacePos = new THREE.Vector3();
+                     lookTarget.getWorldPosition(worldSpacePos);
+                    if (lookTarget) {
+                        camera.lookAt(worldSpacePos);
+                    }
+                },
+                onComplete: () => {
+                    // PauseControls (false);
+                    const worldSpacePos = new THREE.Vector3();
+                    lookTarget.getWorldPosition(worldSpacePos);
+                    if (lookTarget) {
+                        camera.lookAt(worldSpacePos);
+                    }
+                    // camera.attach(lookTarget);
                 }
             });
         }

@@ -17951,7 +17951,7 @@ function getAllPeople() {
                 yAxes: [{
                     ticks: {
                     min: 0,
-                    max: 500,
+                    max: 1000,
                     maxTicksLimit: 5
                     },
                     gridLines: {
