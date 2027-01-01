@@ -60,10 +60,15 @@ export function Animations (animData) {
                 duration: 5,
                 ease: "sine.inOut",
                 onUpdate: () => {
-                     let worldSpacePos = new THREE.Vector3();
+                     const worldSpacePos = new THREE.Vector3();
                      lookTarget.getWorldPosition(worldSpacePos);
                     if (lookTarget) {
-                        camera.lookAt(worldSpacePos);
+                        if (controls) {
+                            // controls.target.set(worldSpacePos.x,worldSpacePos.y,worldSpacePos.z); 
+                            camera.lookAt(worldSpacePos);
+                        } else {
+                            camera.lookAt(worldSpacePos);
+                        }
                     }
                 },
                 onComplete: () => {
@@ -71,7 +76,11 @@ export function Animations (animData) {
                     const worldSpacePos = new THREE.Vector3();
                     lookTarget.getWorldPosition(worldSpacePos);
                     if (lookTarget) {
-                        camera.lookAt(worldSpacePos);
+                        if (controls) {
+                            controls.target.set(worldSpacePos.x,worldSpacePos.y,worldSpacePos.z); 
+                        } else {
+                            camera.lookAt(worldSpacePos);
+                        }
                     }
                     // camera.attach(lookTarget);
                 }
